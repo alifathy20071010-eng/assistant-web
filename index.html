@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1714">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://*.supabase.co; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Assistant.AI</title>
+<style>
+:root{--bg:#1a1714;--bg2:#211e1a;--card:#262320;--input:#1c1916;--line:#38332d;--fg:#ece6dd;--muted:#9b9285;--acc:#d97757;--acc2:#e8946f;--accd:#b85f42;--ok:#7dc98f;--warn:#e5b567;--bad:#e5645a;--info:#8fb4d8;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+body{padding:env(safe-area-inset-top) 14px 48px;max-width:720px;margin:0 auto;background:radial-gradient(900px 340px at 50% -80px,rgba(217,119,87,.13),transparent 70%) no-repeat,var(--bg)}
+h1{font-family:var(--mono);font-size:20px;font-weight:600;margin:20px 0 4px;letter-spacing:-.3px;direction:ltr}
+h1:before{content:"\2733  ";color:var(--acc)}h1 b{color:var(--acc)}
+h1:after{content:"\2588";color:var(--acc);margin-left:6px;animation:bl 1.1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.card h2{font-size:14px;margin:0 0 12px;color:var(--fg);font-weight:600}
+.muted{color:var(--muted);font-size:13px}
+input,textarea,select{width:100%;background:var(--input);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:11px;font-size:15px;font-family:inherit;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:88px;font-family:var(--mono);font-size:13px;direction:ltr;text-align:left}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(217,119,87,.2)}
+button{background:var(--acc);color:#1a1714;border:0;border-radius:8px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer;margin:8px 8px 0 0;transition:background .15s,transform .05s}
+button:hover{background:var(--acc2)}button:active{transform:scale(.97)}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}button.ghost:hover{border-color:var(--acc);color:var(--acc2)}
+button.bad{background:var(--bad);color:#1a1714}button:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}
+pre{background:#14120f;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:12.5px;max-height:50vh;overflow:auto;margin:10px 0 0;font-family:var(--mono);direction:ltr;text-align:left;color:#e9e1d6}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;font-family:var(--mono);background:var(--input);border:1px solid var(--line)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.badc{color:var(--bad)}.info{color:var(--info)}
+nav{display:flex;gap:4px;overflow-x:auto;margin:14px 0 4px;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav button{margin:0;background:transparent;color:var(--muted);border:0;border-bottom:2px solid transparent;border-radius:0;flex:1 0 auto;padding:10px 14px}
+nav button:hover{background:transparent;color:var(--fg)}nav button.on{background:transparent;color:var(--acc);border-bottom-color:var(--acc)}
+.sas{font-family:var(--mono);font-size:42px;letter-spacing:6px;text-align:center;color:var(--acc);font-weight:700;margin:14px 0;direction:ltr}
+.hide{display:none}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:start}
+.ev{font-size:13px;padding:8px 0;border-bottom:1px solid var(--line);font-family:var(--mono);direction:ltr;text-align:left}
+a{color:var(--acc2)}::selection{background:rgba(217,119,87,.35)}
+</style>
+</head>
+<body>
+<h1>Assistant<b>.AI</b></h1>
+<div id="status" class="muted"></div>
+
+<!-- lock -->
+<div id="vLock" class="card hide"><h2>🔒 اكتب الـ PIN</h2><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><button id="btnUnlock">فتح</button><div id="lockMsg" class="badc"></div>
+<div class="muted" style="margin-top:10px">نسيت الـ PIN؟ امسح بيانات الموقع وأعد الربط، وشيل الجهاز ده من برنامج الكمبيوتر.</div><button class="ghost" id="btnWipe">مسح الربط من الموبايل</button></div>
+
+<!-- pair -->
+<div id="vPair" class="card hide"><h2>ربط الموبايل بالكمبيوتر</h2>
+<div class="muted">1) في برنامج Assistant.AI على الكمبيوتر اضغط <b>Create pairing code</b> وانسخ النص (Copy pairing text) وابعته لنفسك.<br>2) الصق النص هنا (أو امسح الـ QR لو متاح).</div>
+<textarea id="pairIn" placeholder="AAI1...." spellcheck="false" autocomplete="off"></textarea>
+<div class="row"><button id="btnPair">ربط</button><button id="btnScan" class="ghost hide">مسح QR بالكاميرا</button></div>
+<video id="vid" class="hide" playsinline muted style="width:100%;border-radius:10px;margin-top:8px"></video>
+<div id="sasBox" class="hide"><div class="muted">رقم التحقق: اضغط <b>Allow</b> على الكمبيوتر بس لو ظاهر نفس الرقم.</div><div id="sas" class="sas"></div></div>
+<div id="pairMsg"></div></div>
+
+<!-- pin setup -->
+<div id="vPin" class="card hide"><h2>حماية بـ PIN (موصى بيها)</h2><div class="muted">لو الموبايل اتسرق وهو مفتوح، الـ PIN بيمنع التحكم في الكمبيوتر. استخدم 6 أرقام أو أكتر.</div>
+<input id="pin1" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN جديد"><input id="pin2" type="password" inputmode="numeric" autocomplete="off" placeholder="كرر الـ PIN" style="margin-top:8px">
+<div class="row"><button id="btnPinSet">حفظ الـ PIN</button><button id="btnPinSkip" class="ghost">من غير PIN</button></div><div id="pinMsg" class="badc"></div></div>
+
+<!-- main -->
+<div id="vMain" class="hide">
+<div class="card"><div class="row"><span id="pill" class="pill">...</span><span id="devName" class="muted"></span></div></div>
+<nav id="nav"></nav>
+
+<div id="tRun" class="card"><h2>تشغيل أمر PowerShell</h2>
+<textarea id="cmdIn" placeholder="Get-ChildItem $HOME\Desktop" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row"><input id="cmdTimeout" type="number" value="120" min="1" max="1800" style="max-width:110px"><span class="muted">ثانية (timeout)</span></div>
+<button id="btnRun">▶ تشغيل</button><button id="btnClearOut" class="ghost">مسح</button>
+<div class="muted" id="runNote"></div><pre id="runOut"></pre></div>
+
+<div id="tFiles" class="card hide"><h2>تحميل ملف من الكمبيوتر (لحد 15 ميجا)</h2>
+<input id="filePath" placeholder="C:\Users\...\file.pdf" spellcheck="false" autocapitalize="off" autocomplete="off">
+<button id="btnFile">⬇ تحميل</button><div class="muted" id="fileNote"></div><div id="fileLinks"></div></div>
+
+<div id="tEvents" class="card hide"><h2>أحداث الكمبيوتر</h2><button id="btnEv" class="ghost">تحديث</button><div id="evList"></div></div>
+
+<div id="tTasks" class="card hide"><h2>المهام المجدولة</h2>
+<button id="btnTasks" class="ghost">تحديث</button><div id="taskList"></div>
+<h2 style="margin-top:14px">مهمة جديدة</h2>
+<input id="taskName" placeholder="الاسم"><div class="row" style="margin-top:8px"><select id="taskKind"><option value="daily">كل يوم الساعة (HH:MM)</option><option value="interval">كل N دقيقة</option></select><input id="taskWhen" value="09:00"></div>
+<textarea id="taskCmd" placeholder="الأمر" style="margin-top:8px" spellcheck="false"></textarea>
+<button id="btnTaskAdd">إضافة</button><div class="muted">الكمبيوتر هيطلب موافقتك على الشاشة قبل ما المهمة تتضاف.</div><div id="taskMsg"></div></div>
+
+<div id="tMore" class="card hide"><h2>أخرى</h2>
+<button id="btnInfo" class="ghost">معلومات الجهاز</button><button id="btnPing" class="ghost">Ping</button>
+<button id="btnStop" class="bad">⛔ STOP طوارئ</button><pre id="moreOut"></pre>
+<div class="muted" style="margin-top:12px">الأمان: الكلام بين الموبايل والكمبيوتر متشفّر بالكامل (الـ relay مش بيشوف حاجة). كل أمر بيظهر على شاشة الكمبيوتر.</div>
+<button id="btnPinChange" class="ghost">تغيير/إضافة PIN</button><button id="btnUnpair" class="bad">فصل الموبايل ده</button>
+<div class="muted">بعد الفصل شيل الجهاز كمان من برنامج الكمبيوتر (Settings &gt; Controllers &gt; Revoke).</div></div>
+</div>
+
+<script>
+/* Assistant.AI web controller core: same protocol as assistant_ctl.py. No DOM use here. */
+const AAI = (() => {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const subtle = globalThis.crypto.subtle;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function b64u(buf) {
+    const b = new Uint8Array(buf); let s = "";
+    for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function unb64u(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+    const bin = atob(s), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function concat(...arrs) {
+    const n = arrs.reduce((a, x) => a + x.length, 0), out = new Uint8Array(n); let o = 0;
+    for (const x of arrs) { out.set(x, o); o += x.length; }
+    return out;
+  }
+  const hex = (u) => Array.from(new Uint8Array(u)).map((x) => x.toString(16).padStart(2, "0")).join("");
+  async function sha256(bytes) { return new Uint8Array(await subtle.digest("SHA-256", bytes)); }
+  const normCode = (c) => c.toUpperCase().split("").filter((ch) => /[A-Z0-9]/.test(ch)).join("");
+
+  async function hkdf(secret, salt, info, n) {
+    const k = await subtle.importKey("raw", secret, "HKDF", false, ["deriveBits"]);
+    return new Uint8Array(await subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, n * 8));
+  }
+  async function pairChannel(code) { return "p-" + hex(await sha256(enc.encode("AAI-chan" + normCode(code)))).slice(0, 32); }
+  async function pairMac(code, ctlPk) {
+    const key = await hkdf(enc.encode(normCode(code)), enc.encode("AAI-pairmac"), enc.encode("v1"), 32);
+    const k = await subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    return new Uint8Array(await subtle.sign("HMAC", k, ctlPk));
+  }
+  async function deriveSession(shared, code) {
+    const salt = await sha256(enc.encode("AAI-salt" + normCode(code)));
+    const okm = await hkdf(shared, salt, enc.encode("AssistantAI-v1"), 80);
+    return { k_c2p: b64u(okm.slice(0, 32)), k_p2c: b64u(okm.slice(32, 64)), sid: "s-" + hex(okm.slice(64, 80)) };
+  }
+  async function sas(pcPk, ctlPk) {
+    const h = await sha256(concat(enc.encode("AAI-sas"), pcPk, ctlPk));
+    const n = new DataView(h.buffer).getUint32(0) % 1000000, s = String(n).padStart(6, "0");
+    return s.slice(0, 3) + " " + s.slice(3);
+  }
+  async function fingerprint(pk) {
+    const h = hex(await sha256(pk)).slice(0, 16);
+    return h.match(/.{4}/g).join(":");
+  }
+  async function genKeypair() {
+    const kp = await subtle.generateKey({ name: "X25519" }, true, ["deriveBits"]);
+    return { priv: kp.privateKey, pub: new Uint8Array(await subtle.exportKey("raw", kp.publicKey)) };
+  }
+  async function dh(priv, pcPk) {
+    const pub = await subtle.importKey("raw", pcPk, { name: "X25519" }, true, []);
+    return new Uint8Array(await subtle.deriveBits({ name: "X25519", public: pub }, priv, 256));
+  }
+  const keyCache = new Map();
+  async function aesKey(b64) {
+    if (!keyCache.has(b64)) keyCache.set(b64, await subtle.importKey("raw", unb64u(b64), "AES-GCM", false, ["encrypt", "decrypt"]));
+    return keyCache.get(b64);
+  }
+  async function seal(keyB64, obj, aad) {
+    const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv, additionalData: enc.encode(aad) }, await aesKey(keyB64), enc.encode(JSON.stringify(obj))));
+    return b64u(concat(iv, ct));
+  }
+  async function unseal(keyB64, blob, aad) {
+    const raw = unb64u(blob);
+    const pt = await subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12), additionalData: enc.encode(aad) }, await aesKey(keyB64), raw.slice(12));
+    return JSON.parse(dec.decode(pt));
+  }
+
+  function parsePairing(s) {
+    s = s.replace(/\s+/g, "");
+    if (!s.startsWith("AAI1.")) throw new Error("ده مش كود pairing صحيح (لازم يبدأ بـ AAI1.)");
+    const d = JSON.parse(dec.decode(unb64u(s.slice(5))));
+    for (const k of ["u", "k", "c", "p"]) if (!d[k]) throw new Error("كود pairing ناقص");
+    d.pk_bytes = unb64u(d.p);
+    return d;
+  }
+
+  class Relay {
+    constructor(url, key) { this.url = url.replace(/\/+$/, ""); this.key = key.trim(); }
+    async req(method, path, body, extra) {
+      const headers = Object.assign({ apikey: this.key, "Content-Type": "application/json" }, extra || {});
+      if (!this.key.startsWith("sb_")) headers.Authorization = "Bearer " + this.key;
+      const r = await fetch(this.url + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      if (!r.ok) throw new Error("Relay HTTP " + r.status + ": " + (await r.text()).slice(0, 200));
+      const t = await r.text();
+      return t ? JSON.parse(t) : null;
+    }
+    send(channel, sender, payload) {
+      return this.req("POST", "/rest/v1/relay_messages", { channel, sender, payload }, { Prefer: "return=minimal" });
+    }
+    async fetchRows(channel, afterId = 0, notSender = null, limit = 100, desc = false) {
+      const q = new URLSearchParams({ channel: "eq." + channel, id: "gt." + afterId, select: "id,sender,payload,created_at",
+        order: "id." + (desc ? "desc" : "asc"), limit: String(limit) });
+      if (notSender) q.set("sender", "neq." + notSender);
+      return (await this.req("GET", "/rest/v1/relay_messages?" + q.toString())) || [];
+    }
+  }
+
+  async function pair(pairingText, name, { onSas, timeoutMs = 300000, poll = 2000 } = {}) {
+    const p = parsePairing(pairingText), relay = new Relay(p.u, p.k);
+    const kp = await genKeypair(), ch = await pairChannel(p.c);
+    const r0 = await relay.fetchRows(ch, 0, null, 1, true); let last = r0.length ? r0[0].id : 0;
+    await relay.send(ch, "c", JSON.stringify({ t: "pair_req", pk: b64u(kp.pub), mac: b64u(await pairMac(p.c, kp.pub)), name }));
+    if (onSas) onSas(await sas(p.pk_bytes, kp.pub), p.d || "PC");
+    const end = Date.now() + timeoutMs;
+    while (Date.now() < end) {
+      for (const r of await relay.fetchRows(ch, last, "c")) {
+        last = Math.max(last, r.id);
+        let m; try { m = JSON.parse(r.payload); } catch { continue; }
+        if (m.t === "pair_denied") throw new Error("صاحب الجهاز رفض الربط (Denied).");
+        if (m.t === "pair_ok") {
+          const sess = await deriveSession(await dh(kp.priv, p.pk_bytes), p.c);
+          let ok; try { ok = await unseal(sess.k_p2c, m.enc, sess.sid + "p"); } catch { throw new Error("رد الربط فشل التحقق. اتلغى."); }
+          return Object.assign(sess, { url: p.u, key: p.k, pc_pk: b64u(p.pk_bytes), device: ok.device, name: p.d || ok.device,
+            fp: await fingerprint(p.pk_bytes), last_seq: 0, event_id: 0, paired_at: new Date().toISOString() });
+        }
+      }
+      await sleep(poll);
+    }
+    throw new Error("انتهى الوقت وصاحب الجهاز مضغطش Allow.");
+  }
+
+  const rid = () => hex(globalThis.crypto.getRandomValues(new Uint8Array(6)));
+
+  class Controller {
+    constructor(dev, onSave) { this.d = dev; this.onSave = onSave || (() => {}); this.relay = new Relay(dev.url, dev.key); this.poll = 1000; }
+    async send(obj, chan = "") {
+      const d = this.d, seq = Math.max(Date.now(), (d.last_seq || 0) + 1);
+      d.last_seq = seq; this.onSave(d);
+      const body = Object.assign({}, obj, { seq, ts: Date.now() / 1000 });
+      await this.relay.send(d.sid + chan, "c", await seal(d.k_c2p, body, d.sid + "c"));
+    }
+    async rows(chan, after, limit = 100, desc = false) {
+      const out = [];
+      for (const r of await this.relay.fetchRows(this.d.sid + chan, after, "c", limit, desc)) {
+        try { out.push({ id: r.id, m: await unseal(this.d.k_p2c, r.payload, this.d.sid + "p") }); } catch { /* not ours / tampered */ }
+      }
+      return out;
+    }
+    async latest(chan) { const r = await this.relay.fetchRows(this.d.sid + chan, 0, "c", 1, true); return r.length ? r[0].id : 0; }
+    // send a request and wait for a reply with the same id whose type is in `types`
+    async request(obj, types, timeoutMs) {
+      const id = rid(), start = Math.max(0, (await this.latest("")) - 50);
+      await this.send(Object.assign({ id }, obj));
+      let last = start; const end = Date.now() + timeoutMs;
+      while (Date.now() < end) {
+        for (const { id: rowId, m } of await this.rows("", last)) {
+          last = Math.max(last, rowId);
+          if (m.id === id && types.includes(m.type)) return m;
+        }
+        await sleep(this.poll);
+      }
+      return null;
+    }
+    async run(cmd, { timeout = 120, cwd = null } = {}) {
+      return this.request({ type: "run", cmd, timeout, cwd }, ["result"], (timeout + 20) * 1000);
+    }
+    info() { return this.request({ type: "info" }, ["info"], 30000); }
+    ping() { return this.request({ type: "ping" }, ["pong"], 30000); }
+    stop() { return this.request({ type: "stop" }, ["stopped"], 30000); }
+    task(op, extra = {}, timeoutMs = 120000) { return this.request(Object.assign({ type: "task_" + op }, extra), ["task_reply"], timeoutMs); }
+    async presence() {
+      for (const { m } of await this.rows("h", 0, 5, true)) {
+        if (m.type === "heartbeat") return { ageSec: Math.round(Date.now() / 1000 - m.ts), paused: !!m.paused };
+      }
+      return null;
+    }
+    async events(advance = true) {
+      const out = []; let cur = this.d.event_id || 0;
+      for (;;) {
+        const rows = await this.rows("e", cur, 50); if (!rows.length) break;
+        for (const { id, m } of rows) { cur = Math.max(cur, id); if (m.type === "event") out.push({ event: m.event, time: m.ts, host: m.host, data: m.data }); }
+      }
+      if (advance) { this.d.event_id = cur; this.onSave(this.d); }
+      return out;
+    }
+    async getfile(path, { timeoutMs = 300000, onProgress } = {}) {
+      const id = rid(); let fcur = await this.latest("f"); let last = Math.max(0, (await this.latest("")) - 50);
+      await this.send({ type: "getfile", id, path });
+      const end = Date.now() + timeoutMs; let meta = null;
+      while (Date.now() < end && !meta) {
+        for (const { id: rowId, m } of await this.rows("", last)) {
+          last = Math.max(last, rowId);
+          if (m.id !== id) continue;
+          if (m.type === "file_error") throw new Error(m.error || "error");
+          if (m.type === "file_meta") meta = m;
+        }
+        if (!meta) await sleep(this.poll);
+      }
+      if (!meta) throw new Error("No reply (PC offline, paused, or waiting for the user to approve).");
+      const got = new Map();
+      while (Date.now() < end && got.size < meta.chunks) {
+        for (const { id: rowId, m } of await this.rows("f", fcur, 8)) {
+          fcur = Math.max(fcur, rowId);
+          if (m.id === id && m.type === "file_chunk") got.set(m.i, unb64u(m.d.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")));
+        }
+        if (onProgress) onProgress(got.size, meta.chunks, meta);
+        if (got.size < meta.chunks) {
+          for (const { m } of await this.rows("", last)) if (m.id === id && m.type === "file_error") throw new Error("PC aborted: " + m.error);
+          await sleep(this.poll);
+        }
+      }
+      if (got.size < meta.chunks) throw new Error("Timed out: got " + got.size + "/" + meta.chunks + " chunks.");
+      const parts = []; for (let i = 0; i < meta.chunks; i++) parts.push(got.get(i));
+      const data = concat(...parts);
+      if (data.length !== meta.size || hex(await sha256(data)) !== meta.sha256) throw new Error("Checksum mismatch: file corrupted. Not saved.");
+      return { name: meta.name, size: meta.size, bytes: data };
+    }
+  }
+
+  return { pair, Controller, Relay, parsePairing, b64u, unb64u, sleep, seal, unseal };
+})();
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = "aai_web_v1";
+  let dev = null, ctl = null, pinKey = null, pinSalt = null, busy = false, evLog = [];
+  const subtle = crypto.subtle, te = new TextEncoder(), td = new TextDecoder();
+  const show = (...ids) => { for (const v of ["vLock", "vPair", "vPin", "vMain"]) $(v).classList.toggle("hide", !ids.includes(v)); };
+  const setMsg = (el, text, cls) => { el.textContent = text; el.className = cls || ""; };
+  const need = () => { if (!ctl) throw new Error("غير مربوط"); };
+
+  // ---------- storage (optionally PIN-encrypted) ----------
+  async function pinDerive(pin, salt) {
+    const base = await subtle.importKey("raw", te.encode(pin), "PBKDF2", false, ["deriveKey"]);
+    return subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  let saveTimer = null;
+  function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 150); }
+  async function doSave() {
+    if (!dev) return;
+    if (pinKey) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv }, pinKey, te.encode(JSON.stringify(dev))));
+      localStorage.setItem(KEY, JSON.stringify({ enc: true, salt: AAI.b64u(pinSalt), iv: AAI.b64u(iv), ct: AAI.b64u(ct) }));
+    } else localStorage.setItem(KEY, JSON.stringify({ enc: false, data: dev }));
+  }
+  const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+
+  function startMain() {
+    ctl = new AAI.Controller(dev, persist); ctl.poll = 1500;
+    $("devName").textContent = "  " + (dev.name || dev.device || "PC");
+    show("vMain"); tab("Run"); refreshPresence(); setInterval(refreshPresence, 10000);
+    setInterval(() => { if (!$("tEvents").classList.contains("hide") && !document.hidden) loadEvents(); }, 8000);
+  }
+
+  async function refreshPresence() {
+    if (!ctl || document.hidden) return;
+    const pill = $("pill");
+    try {
+      const p = await ctl.presence();
+      if (!p) { pill.textContent = "● لا إشارة (الكمبيوتر مقفول؟)"; pill.className = "pill warn"; }
+      else if (p.ageSec > 60) { pill.textContent = `● offline (آخر إشارة من ${Math.round(p.ageSec / 60)} د)`; pill.className = "pill warn"; }
+      else if (p.paused) { pill.textContent = "● Online (متوقف Pause)"; pill.className = "pill warn"; }
+      else { pill.textContent = "● Online"; pill.className = "pill ok"; }
+    } catch (e) { pill.textContent = "● خطأ في الاتصال"; pill.className = "pill badc"; }
+  }
+
+  // ---------- tabs ----------
+  const TABS = [["Run", "tRun", "أوامر"], ["Files", "tFiles", "ملفات"], ["Events", "tEvents", "أحداث"], ["Tasks", "tTasks", "مهام"], ["More", "tMore", "أخرى"]];
+  const nav = $("nav");
+  for (const [k, id, label] of TABS) { const b = document.createElement("button"); b.textContent = label; b.dataset.k = k; b.onclick = () => tab(k); nav.appendChild(b); }
+  function tab(k) {
+    for (const [kk, id] of TABS) { $(id).classList.toggle("hide", kk !== k); }
+    for (const b of nav.children) b.classList.toggle("on", b.dataset.k === k);
+    if (k === "Events") loadEvents(); if (k === "Tasks") loadTasks();
+  }
+  async function guard(btn, fn) {
+    if (busy) return; busy = true; btn.disabled = true;
+    try { await fn(); } catch (e) { alert(e.message || String(e)); } finally { busy = false; btn.disabled = false; }
+  }
+
+  // ---------- run ----------
+  $("btnRun").onclick = () => guard($("btnRun"), async () => {
+    need(); const cmd = $("cmdIn").value.trim(); if (!cmd) return;
+    const t = Math.max(1, Math.min(1800, parseInt($("cmdTimeout").value) || 120));
+    setMsg($("runNote"), "بيتبعت للكمبيوتر... (لو Ask مفعّل لازم توافق على الشاشة)", "muted");
+    const r = await ctl.run(cmd, { timeout: t });
+    if (!r) { setMsg($("runNote"), "مفيش رد: الكمبيوتر offline أو Paused أو مستني موافقتك، أو ساعة الموبايل غلط.", "warn"); return; }
+    setMsg($("runNote"), `status=${r.status} exit=${r.exit} ${r.duration ?? "?"}s`, r.exit === 0 ? "ok" : "warn");
+    $("runOut").textContent = (r.stdout || "") + (r.stderr ? "\n[stderr]\n" + r.stderr : "");
+  });
+  $("btnClearOut").onclick = () => { $("runOut").textContent = ""; setMsg($("runNote"), ""); };
+
+  // ---------- files ----------
+  $("btnFile").onclick = () => guard($("btnFile"), async () => {
+    need(); const p = $("filePath").value.trim(); if (!p) return;
+    setMsg($("fileNote"), "بيطلب الملف...", "muted");
+    const f = await ctl.getfile(p, { onProgress: (n, tot) => setMsg($("fileNote"), `استلام ${n}/${tot}`, "muted") });
+    const url = URL.createObjectURL(new Blob([f.bytes]));
+    const a = document.createElement("a"); a.href = url; a.download = f.name; a.textContent = `⬇ ${f.name} (${f.size} bytes)`; a.style.cssText = "display:block;color:#e8946f;margin-top:8px";
+    $("fileLinks").prepend(a); setMsg($("fileNote"), "اتحمل وتم التحقق من الـ checksum ✅", "ok"); a.click();
+  });
+
+  // ---------- events ----------
+  async function loadEvents() {
+    if (!ctl) return;
+    try {
+      const evs = await ctl.events(true); evLog = evs.concat(evLog).slice(0, 60);
+      const box = $("evList"); box.textContent = "";
+      for (const e of evLog) { const d = document.createElement("div"); d.className = "ev"; d.textContent = new Date(e.time * 1000).toLocaleTimeString() + "  " + e.event + (e.data && Object.keys(e.data).length ? "  " + JSON.stringify(e.data).slice(0, 160) : ""); box.appendChild(d); }
+      if (!evLog.length) box.textContent = "(مفيش أحداث جديدة)";
+    } catch (e) { $("evList").textContent = e.message; }
+  }
+  $("btnEv").onclick = loadEvents;
+
+  // ---------- tasks ----------
+  async function loadTasks() {
+    if (!ctl) return; const box = $("taskList"); setMsg($("taskMsg"), "");
+    const r = await ctl.task("list", {}, 30000); box.textContent = "";
+    if (!r || !r.ok) { box.textContent = r ? r.msg : "مفيش رد"; return; }
+    if (!r.tasks.length) box.textContent = "(مفيش مهام)";
+    for (const t of r.tasks) {
+      const row = document.createElement("div"); row.className = "ev";
+      row.textContent = `${t.name}  |  ${t.kind === "daily" ? "يومي " + t.time : "كل " + t.minutes + " د"}  |  ${t.enabled ? "شغال" : "متوقف"}  |  آخر نتيجة: ${t.last_status}`;
+      for (const [label, op] of [["▶", "run"], [t.enabled ? "⏸" : "⏯", t.enabled ? "disable" : "enable"], ["🗑", "remove"]]) {
+        const b = document.createElement("button"); b.className = "ghost"; b.textContent = label; b.style.padding = "4px 10px";
+        b.onclick = () => guard(b, async () => { const x = await ctl.task(op, { task_id: t.id }); setMsg($("taskMsg"), x ? x.msg : "مفيش رد", x && x.ok ? "ok" : "warn"); loadTasks(); });
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    }
+  }
+  $("btnTasks").onclick = () => guard($("btnTasks"), loadTasks);
+  $("btnTaskAdd").onclick = () => guard($("btnTaskAdd"), async () => {
+    need(); const kind = $("taskKind").value, w = $("taskWhen").value.trim();
+    setMsg($("taskMsg"), "مستني موافقتك على شاشة الكمبيوتر...", "muted");
+    const r = await ctl.task("add", { name: $("taskName").value, cmd: $("taskCmd").value, kind, time: kind === "daily" ? w : null, minutes: kind === "interval" ? parseInt(w) : null }, 180000);
+    setMsg($("taskMsg"), r ? r.msg : "مفيش رد", r && r.ok ? "ok" : "warn"); loadTasks();
+  });
+
+  // ---------- more ----------
+  $("btnInfo").onclick = () => guard($("btnInfo"), async () => { const r = await ctl.info(); $("moreOut").textContent = r ? JSON.stringify(r.info, null, 1) : "مفيش رد"; });
+  $("btnPing").onclick = () => guard($("btnPing"), async () => { const t = Date.now(); const r = await ctl.ping(); $("moreOut").textContent = r ? `pong ${(Date.now() - t) / 1000}s` : "مفيش رد"; });
+  $("btnStop").onclick = () => guard($("btnStop"), async () => { const r = await ctl.stop(); $("moreOut").textContent = r ? "تم الإيقاف. الكمبيوتر دلوقتي Paused لحد ما تدوس Resume عنده." : "مفيش رد"; refreshPresence(); });
+  $("btnUnpair").onclick = () => { if (confirm("تفصل الموبايل ده؟")) { localStorage.removeItem(KEY); location.reload(); } };
+  $("btnPinChange").onclick = () => show("vPin");
+
+  // ---------- pairing ----------
+  $("btnPair").onclick = () => guard($("btnPair"), async () => {
+    const txt = $("pairIn").value; setMsg($("pairMsg"), "بيبعت طلب الربط...", "muted");
+    const ua = /Android|iPhone|iPad/.exec(navigator.userAgent); const name = "phone: " + (ua ? ua[0] : "browser");
+    try {
+      dev = await AAI.pair(txt, name, { onSas: (s) => { $("sas").textContent = s; $("sasBox").classList.remove("hide"); setMsg($("pairMsg"), "مستني Allow من الكمبيوتر...", "muted"); } });
+      $("pairIn").value = ""; show("vPin"); await doSave();
+    } catch (e) { setMsg($("pairMsg"), e.message, "badc"); $("sasBox").classList.add("hide"); }
+  });
+  async function afterPin() { await doSave(); startMain(); }
+  $("btnPinSkip").onclick = () => { pinKey = null; afterPin(); };
+  $("btnPinSet").onclick = async () => {
+    const a = $("pin1").value, b = $("pin2").value;
+    if (a.length < 6) return setMsg($("pinMsg"), "الـ PIN لازم 6 أرقام/حروف على الأقل");
+    if (a !== b) return setMsg($("pinMsg"), "الـ PIN مش متطابق");
+    pinSalt = crypto.getRandomValues(new Uint8Array(16)); pinKey = await pinDerive(a, pinSalt); $("pin1").value = $("pin2").value = ""; afterPin();
+  };
+  $("btnUnlock").onclick = async () => {
+    const s = stored(); if (!s || !s.enc) return;
+    try {
+      const salt = AAI.unb64u(s.salt), key = await pinDerive($("pinIn").value, salt);
+      const pt = await subtle.decrypt({ name: "AES-GCM", iv: AAI.unb64u(s.iv) }, key, AAI.unb64u(s.ct));
+      dev = JSON.parse(td.decode(pt)); pinKey = key; pinSalt = salt; $("pinIn").value = ""; startMain();
+    } catch { setMsg($("lockMsg"), "PIN غلط", "badc"); }
+  };
+  $("btnWipe").onclick = () => { if (confirm("تمسح الربط من الموبايل؟")) { localStorage.removeItem(KEY); location.reload(); } };
+
+  // QR scan (only where the browser supports BarcodeDetector)
+  if ("BarcodeDetector" in window && navigator.mediaDevices) {
+    $("btnScan").classList.remove("hide");
+    $("btnScan").onclick = async () => {
+      try {
+        const det = new BarcodeDetector({ formats: ["qr_code"] });
+        const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const v = $("vid"); v.srcObject = st; v.classList.remove("hide"); await v.play();
+        const t = setInterval(async () => {
+          try { const r = await det.detect(v); if (r.length && r[0].rawValue.startsWith("AAI1.")) { $("pairIn").value = r[0].rawValue; clearInterval(t); st.getTracks().forEach((x) => x.stop()); v.classList.add("hide"); } } catch {}
+        }, 400);
+      } catch (e) { setMsg($("pairMsg"), "الكاميرا مش متاحة: " + e.message, "warn"); }
+    };
+  }
+
+  // ---------- boot ----------
+  if (!(crypto && crypto.subtle && crypto.subtle.generateKey)) { $("status").textContent = "المتصفح لازم يكون HTTPS."; }
+  (async () => {
+    try { await crypto.subtle.generateKey({ name: "X25519" }, true, ["deriveBits"]); }
+    catch { setMsg($("status"), "المتصفح ده قديم ومش بيدعم التشفير المطلوب (X25519). حدّث Chrome (133+) أو Safari (17+) أو Firefox (130+).", "badc"); return; }
+    const s = stored();
+    if (s && s.enc) show("vLock");
+    else if (s && s.data) { dev = s.data; startMain(); }
+    else show("vPair");
+  })();
+})();
+
+</script>
+</body>
+</html>
