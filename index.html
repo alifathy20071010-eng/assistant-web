@@ -46,7 +46,7 @@ a{color:var(--acc2)}::selection{background:rgba(217,119,87,.35)}
 <div class="muted" style="margin-top:10px">نسيت الـ PIN؟ امسح بيانات الموقع وأعد الربط، وشيل الجهاز ده من برنامج الكمبيوتر.</div><button class="ghost" id="btnWipe">مسح الربط من الموبايل</button></div>
 
 <!-- pair -->
-<div id="vPair" class="card hide"><h2>ربط الموبايل بالكمبيوتر</h2>
+<div id="vPair" class="card hide"><h2>ربط الموبايل بالكمبيوتر</h2><button id="btnPairBack" class="ghost hide">← رجوع</button>
 <div class="muted">1) في برنامج Assistant.AI على الكمبيوتر اضغط <b>Create pairing code</b> وانسخ النص (Copy pairing text) وابعته لنفسك.<br>2) الصق النص هنا (أو امسح الـ QR لو متاح).</div>
 <textarea id="pairIn" placeholder="AAI1...." spellcheck="false" autocomplete="off"></textarea>
 <div class="row"><button id="btnPair">ربط</button><button id="btnScan" class="ghost hide">مسح QR بالكاميرا</button></div>
@@ -61,18 +61,29 @@ a{color:var(--acc2)}::selection{background:rgba(217,119,87,.35)}
 
 <!-- main -->
 <div id="vMain" class="hide">
-<div class="card"><div class="row"><span id="pill" class="pill">...</span><span id="devName" class="muted"></span></div></div>
+<div class="card"><div class="row"><span id="pill" class="pill">...</span><span id="devName" class="muted"></span></div>
+<div id="pcRow" class="hide" style="margin-top:8px"><select id="pcSel"></select></div></div>
 <nav id="nav"></nav>
 
 <div id="tRun" class="card"><h2>تشغيل أمر PowerShell</h2>
 <textarea id="cmdIn" placeholder="Get-ChildItem $HOME\Desktop" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
 <div class="row"><input id="cmdTimeout" type="number" value="120" min="1" max="1800" style="max-width:110px"><span class="muted">ثانية (timeout)</span></div>
-<button id="btnRun">▶ تشغيل</button><button id="btnClearOut" class="ghost">مسح</button>
+<button id="btnRun">▶ تشغيل</button><button id="btnMic" class="ghost hide">🎤</button><button id="btnClearOut" class="ghost">مسح</button>
 <div class="muted" id="runNote"></div><pre id="runOut"></pre></div>
 
-<div id="tFiles" class="card hide"><h2>تحميل ملف من الكمبيوتر (لحد 15 ميجا)</h2>
+<div id="tFiles" class="card hide"><h2>ملفات الكمبيوتر</h2>
+<div class="row"><button id="btnUp" class="ghost" disabled>⬆ أعلى</button><button id="btnRoots" class="ghost">🏠 الرئيسية</button><button id="btnBrowse" class="ghost">⟳ تحديث</button></div>
+<div id="dirPath" class="muted" style="margin:8px 0;direction:ltr;text-align:left;word-break:break-all"></div>
+<div id="dirList" style="max-height:46vh;overflow:auto"></div>
+<div id="selName" class="muted" style="margin-top:8px;word-break:break-all"></div>
+<button id="btnDl" disabled>⬇ تحميل المحدد</button>
+<div class="muted" style="margin-top:6px">دوس على مجلد يفتح. دوس على ملف يتحدد، وبعدين دوس "تحميل المحدد" (لحد 15 ميجا).</div>
+<h2 style="margin-top:16px">رفع ملف من الموبايل للكمبيوتر</h2>
+<input id="upFile" type="file"><div id="upName" class="muted"></div>
+<button id="btnUp2" disabled>⬆ رفع</button><div class="muted">بيتحفظ في Downloads\Phone على الكمبيوتر (لحد 15 ميجا).</div><div id="upNote"></div>
+<h2 style="margin-top:16px">أو اكتب المسار</h2>
 <input id="filePath" placeholder="C:\Users\...\file.pdf" spellcheck="false" autocapitalize="off" autocomplete="off">
-<button id="btnFile">⬇ تحميل</button><div class="muted" id="fileNote"></div><div id="fileLinks"></div></div>
+<button id="btnFile">⬇ تحميل</button><button id="btnShot" class="ghost">📸 لقطة شاشة</button><div class="muted" id="fileNote"></div><div id="shotBox"></div><div id="fileLinks"></div></div>
 
 <div id="tEvents" class="card hide"><h2>أحداث الكمبيوتر</h2><button id="btnEv" class="ghost">تحديث</button><div id="evList"></div></div>
 
@@ -87,7 +98,7 @@ a{color:var(--acc2)}::selection{background:rgba(217,119,87,.35)}
 <button id="btnInfo" class="ghost">معلومات الجهاز</button><button id="btnPing" class="ghost">Ping</button>
 <button id="btnStop" class="bad">⛔ STOP طوارئ</button><pre id="moreOut"></pre>
 <div class="muted" style="margin-top:12px">الأمان: الكلام بين الموبايل والكمبيوتر متشفّر بالكامل (الـ relay مش بيشوف حاجة). كل أمر بيظهر على شاشة الكمبيوتر.</div>
-<button id="btnPinChange" class="ghost">تغيير/إضافة PIN</button><button id="btnUnpair" class="bad">فصل الموبايل ده</button>
+<button id="btnAddPc" class="ghost">+ إضافة كمبيوتر تاني</button><button id="btnPinChange" class="ghost">تغيير/إضافة PIN</button><button id="btnUnpair" class="bad">فصل الكمبيوتر ده</button>
 <div class="muted">بعد الفصل شيل الجهاز كمان من برنامج الكمبيوتر (Settings &gt; Controllers &gt; Revoke).</div></div>
 </div>
 
@@ -142,11 +153,77 @@ const AAI = (() => {
     const h = hex(await sha256(pk)).slice(0, 16);
     return h.match(/.{4}/g).join(":");
   }
+  // ---- pure-JS X25519 (TweetNaCl-style, public domain algorithm), used only when WebCrypto lacks X25519 (Chrome < 133) ----
+  const gf = (init) => { const r = new Float64Array(16); if (init) for (let i = 0; i < init.length; i++) r[i] = init[i]; return r; };
+  const _121665 = gf([0xdb41, 1]);
+  function car25519(o) { let c = 1; for (let i = 0; i < 16; i++) { const v = o[i] + c + 65535; c = Math.floor(v / 65536); o[i] = v - c * 65536; } o[0] += c - 1 + 37 * (c - 1); }
+  function sel25519(p, q, b) { const c = ~(b - 1); for (let i = 0; i < 16; i++) { const t = c & (p[i] ^ q[i]); p[i] ^= t; q[i] ^= t; } }
+  function pack25519(o, n) {
+    const m = gf(), t = gf(); for (let i = 0; i < 16; i++) t[i] = n[i];
+    car25519(t); car25519(t); car25519(t);
+    for (let j = 0; j < 2; j++) {
+      m[0] = t[0] - 0xffed;
+      for (let i = 1; i < 15; i++) { m[i] = t[i] - 0xffff - ((m[i - 1] >> 16) & 1); m[i - 1] &= 0xffff; }
+      m[15] = t[15] - 0x7fff - ((m[14] >> 16) & 1);
+      const b = (m[15] >> 16) & 1; m[14] &= 0xffff; sel25519(t, m, 1 - b);
+    }
+    for (let i = 0; i < 16; i++) { o[2 * i] = t[i] & 0xff; o[2 * i + 1] = t[i] >> 8; }
+  }
+  function unpack25519(o, n) { for (let i = 0; i < 16; i++) o[i] = n[2 * i] + (n[2 * i + 1] << 8); o[15] &= 0x7fff; }
+  const fA = (o, a, b) => { for (let i = 0; i < 16; i++) o[i] = a[i] + b[i]; };
+  const fZ = (o, a, b) => { for (let i = 0; i < 16; i++) o[i] = a[i] - b[i]; };
+  function fM(o, a, b) {
+    const t = new Float64Array(31);
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) t[i + j] += a[i] * b[j];
+    for (let i = 0; i < 15; i++) t[i] += 38 * t[i + 16];
+    for (let i = 0; i < 16; i++) o[i] = t[i];
+    car25519(o); car25519(o);
+  }
+  const fS = (o, a) => fM(o, a, a);
+  function inv25519(o, i) { const c = gf(); for (let a = 0; a < 16; a++) c[a] = i[a]; for (let a = 253; a >= 0; a--) { fS(c, c); if (a !== 2 && a !== 4) fM(c, c, i); } for (let a = 0; a < 16; a++) o[a] = c[a]; }
+  function x25519(n, p) {           // n: 32-byte scalar, p: 32-byte u-coordinate -> 32 bytes
+    const z = new Uint8Array(32), x = new Float64Array(80), q = new Uint8Array(32);
+    const a = gf(), b = gf(), c = gf(), d = gf(), e = gf(), f = gf();
+    for (let i = 0; i < 31; i++) z[i] = n[i];
+    z[31] = (n[31] & 127) | 64; z[0] &= 248;
+    unpack25519(x, p);
+    for (let i = 0; i < 16; i++) { b[i] = x[i]; d[i] = a[i] = c[i] = 0; }
+    a[0] = d[0] = 1;
+    for (let i = 254; i >= 0; --i) {
+      const r = (z[i >>> 3] >>> (i & 7)) & 1;
+      sel25519(a, b, r); sel25519(c, d, r);
+      fA(e, a, c); fZ(a, a, c); fA(c, b, d); fZ(b, b, d); fS(d, e); fS(f, a); fM(a, c, a); fM(c, b, e);
+      fA(e, a, c); fZ(a, a, c); fS(b, a); fZ(c, d, f); fM(a, c, _121665); fA(a, a, d); fM(c, c, a); fM(a, d, f); fM(d, b, x); fS(b, e);
+      sel25519(a, b, r); sel25519(c, d, r);
+    }
+    for (let i = 0; i < 16; i++) { x[i + 16] = a[i]; x[i + 32] = c[i]; x[i + 48] = b[i]; x[i + 64] = d[i]; }
+    const x32 = x.subarray(32), x16 = x.subarray(16);
+    inv25519(x32, x32); fM(x16, x16, x32); pack25519(q, x16);
+    return q;
+  }
+  const BASE9 = (() => { const u = new Uint8Array(32); u[0] = 9; return u; })();
+  let hasNativeX25519 = null;
+  async function checkNative() {
+    if (globalThis.AAI_FORCE_JS) return false;      // test switch
+    if (hasNativeX25519 === null) {
+      try { await subtle.generateKey({ name: "X25519" }, true, ["deriveBits"]); hasNativeX25519 = true; } catch (e) { hasNativeX25519 = false; }
+    }
+    return hasNativeX25519;
+  }
   async function genKeypair() {
-    const kp = await subtle.generateKey({ name: "X25519" }, true, ["deriveBits"]);
-    return { priv: kp.privateKey, pub: new Uint8Array(await subtle.exportKey("raw", kp.publicKey)) };
+    if (await checkNative()) {
+      const kp = await subtle.generateKey({ name: "X25519" }, true, ["deriveBits"]);
+      return { priv: kp.privateKey, pub: new Uint8Array(await subtle.exportKey("raw", kp.publicKey)) };
+    }
+    const priv = globalThis.crypto.getRandomValues(new Uint8Array(32));
+    return { priv, pub: x25519(priv, BASE9) };
   }
   async function dh(priv, pcPk) {
+    if (priv instanceof Uint8Array) {
+      const out = x25519(priv, pcPk);
+      if (!out.some((v) => v)) throw new Error("bad peer key");
+      return out;
+    }
     const pub = await subtle.importKey("raw", pcPk, { name: "X25519" }, true, []);
     return new Uint8Array(await subtle.deriveBits({ name: "X25519", public: pub }, priv, 256));
   }
@@ -255,6 +332,32 @@ const AAI = (() => {
     async run(cmd, { timeout = 120, cwd = null } = {}) {
       return this.request({ type: "run", cmd, timeout, cwd }, ["result"], (timeout + 20) * 1000);
     }
+    // phone -> PC upload: put_meta, wait put_ready, send chunks, wait put_done
+    async put(name, bytes, { onProgress, timeoutMs = 300000 } = {}) {
+      const CH = 150000, n = Math.max(1, Math.ceil(bytes.length / CH)), sha = hex(await sha256(bytes));
+      const ready = await this.request({ type: "put_meta", name, size: bytes.length, sha256: sha, chunks: n, cs: CH }, ["put_ready", "put_error"], timeoutMs);
+      if (!ready) throw new Error("No reply (PC offline, paused, or waiting for the user to approve).");
+      if (ready.type === "put_error") throw new Error(ready.error || "refused");
+      const id = ready.id; let last = Math.max(0, (await this.latest("")) - 1);
+      for (let i = 0; i < n; i++) {
+        let b = ""; const part = bytes.subarray(i * CH, (i + 1) * CH);
+        for (let j = 0; j < part.length; j += 0x8000) b += String.fromCharCode.apply(null, part.subarray(j, j + 0x8000));
+        await this.send({ type: "put_chunk", id, i, d: btoa(b) });
+        if (onProgress) onProgress(i + 1, n);
+      }
+      const end = Date.now() + timeoutMs;
+      while (Date.now() < end) {
+        for (const { id: rowId, m } of await this.rows("", last)) {
+          last = Math.max(last, rowId);
+          if (m.id !== id) continue;
+          if (m.type === "put_error") throw new Error(m.error || "error");
+          if (m.type === "put_done") return m;
+        }
+        await sleep(this.poll);
+      }
+      throw new Error("Timed out waiting for the PC to confirm.");
+    }
+    listdir(path) { return this.request({ type: "listdir", path: path || "" }, ["dirlist"], 60000); }
     info() { return this.request({ type: "info" }, ["info"], 30000); }
     ping() { return this.request({ type: "ping" }, ["pong"], 30000); }
     stop() { return this.request({ type: "stop" }, ["stopped"], 30000); }
@@ -274,9 +377,11 @@ const AAI = (() => {
       if (advance) { this.d.event_id = cur; this.onSave(this.d); }
       return out;
     }
-    async getfile(path, { timeoutMs = 300000, onProgress } = {}) {
+    async getfile(path, opts = {}) { return this.getBlob({ type: "getfile", path }, opts); }
+    async screenshot(opts = {}) { return this.getBlob({ type: "screenshot" }, opts); }
+    async getBlob(req, { timeoutMs = 300000, onProgress } = {}) {
       const id = rid(); let fcur = await this.latest("f"); let last = Math.max(0, (await this.latest("")) - 50);
-      await this.send({ type: "getfile", id, path });
+      await this.send(Object.assign({ id }, req));
       const end = Date.now() + timeoutMs; let meta = null;
       while (Date.now() < end && !meta) {
         for (const { id: rowId, m } of await this.rows("", last)) {
@@ -308,13 +413,13 @@ const AAI = (() => {
     }
   }
 
-  return { pair, Controller, Relay, parsePairing, b64u, unb64u, sleep, seal, unseal };
+  return { x25519, genKeypair, dh, pair, Controller, Relay, parsePairing, b64u, unb64u, sleep, seal, unseal };
 })();
 
 (() => {
   const $ = (id) => document.getElementById(id);
   const KEY = "aai_web_v1";
-  let dev = null, ctl = null, pinKey = null, pinSalt = null, busy = false, evLog = [];
+  let dirLoaded = false, store = { pcs: [], cur: 0 }, dev = null, ctl = null, adding = false, timersOn = false, pinKey = null, pinSalt = null, busy = false, evLog = [];
   const subtle = crypto.subtle, te = new TextEncoder(), td = new TextDecoder();
   const show = (...ids) => { for (const v of ["vLock", "vPair", "vPin", "vMain"]) $(v).classList.toggle("hide", !ids.includes(v)); };
   const setMsg = (el, text, cls) => { el.textContent = text; el.className = cls || ""; };
@@ -328,21 +433,36 @@ const AAI = (() => {
   let saveTimer = null;
   function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 150); }
   async function doSave() {
-    if (!dev) return;
+    if (!store.pcs.length) return;
+    store.pcs[store.cur] = dev || store.pcs[store.cur];
     if (pinKey) {
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      const ct = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv }, pinKey, te.encode(JSON.stringify(dev))));
+      const ct = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv }, pinKey, te.encode(JSON.stringify(store))));
       localStorage.setItem(KEY, JSON.stringify({ enc: true, salt: AAI.b64u(pinSalt), iv: AAI.b64u(iv), ct: AAI.b64u(ct) }));
-    } else localStorage.setItem(KEY, JSON.stringify({ enc: false, data: dev }));
+    } else localStorage.setItem(KEY, JSON.stringify({ enc: false, data: store }));
   }
+  const norm = (x) => (x && x.pcs ? x : { pcs: [x], cur: 0 });   // old single-PC storage -> list
   const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 
   function startMain() {
     ctl = new AAI.Controller(dev, persist); ctl.poll = 1500;
     $("devName").textContent = "  " + (dev.name || dev.device || "PC");
-    show("vMain"); tab("Run"); refreshPresence(); setInterval(refreshPresence, 10000);
-    setInterval(() => { if (!$("tEvents").classList.contains("hide") && !document.hidden) loadEvents(); }, 8000);
+    dirLoaded = false; $("dirList").textContent = ""; renderPcs(); show("vMain"); tab("Run"); refreshPresence(); evLog = [];
+    if (!timersOn) {
+      timersOn = true; setInterval(refreshPresence, 10000);
+      setInterval(() => { if (!$("tEvents").classList.contains("hide") && !document.hidden) loadEvents(); }, 8000);
+    }
   }
+  // ---------- several PCs ----------
+  function pcLabel(p, i) { return (p.device || p.name || "PC") + (store.pcs.filter((x) => (x.device || x.name) === (p.device || p.name)).length > 1 ? " #" + (i + 1) : ""); }
+  function renderPcs() {
+    const sel = $("pcSel"); sel.textContent = "";
+    store.pcs.forEach((p, i) => { const o = document.createElement("option"); o.value = i; o.textContent = pcLabel(p, i); sel.appendChild(o); });
+    sel.value = store.cur; $("pcRow").classList.toggle("hide", store.pcs.length < 2);
+  }
+  $("pcSel").onchange = () => { store.cur = parseInt($("pcSel").value) || 0; dev = store.pcs[store.cur]; persist(); startMain(); };
+  $("btnAddPc").onclick = () => { adding = true; $("btnPairBack").classList.remove("hide"); $("pairMsg").textContent = ""; $("sasBox").classList.add("hide"); show("vPair"); };
+  $("btnPairBack").onclick = () => { adding = false; $("btnPairBack").classList.add("hide"); show("vMain"); };
 
   async function refreshPresence() {
     if (!ctl || document.hidden) return;
@@ -364,6 +484,7 @@ const AAI = (() => {
     for (const [kk, id] of TABS) { $(id).classList.toggle("hide", kk !== k); }
     for (const b of nav.children) b.classList.toggle("on", b.dataset.k === k);
     if (k === "Events") loadEvents(); if (k === "Tasks") loadTasks();
+    if (k === "Files" && !dirLoaded && ctl) { dirLoaded = true; guard($("btnRoots"), () => browse("")); }
   }
   async function guard(btn, fn) {
     if (busy) return; busy = true; btn.disabled = true;
@@ -383,14 +504,83 @@ const AAI = (() => {
   $("btnClearOut").onclick = () => { $("runOut").textContent = ""; setMsg($("runNote"), ""); };
 
   // ---------- files ----------
-  $("btnFile").onclick = () => guard($("btnFile"), async () => {
-    need(); const p = $("filePath").value.trim(); if (!p) return;
+  let curDir = "", parentDir = null, selPath = null;
+  const fmtSize = (n) => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB";
+  async function browse(path) {
+    need(); setMsg($("fileNote"), "بيفتح المجلد...", "muted");
+    const r = await ctl.listdir(path);
+    if (!r) { setMsg($("fileNote"), "مفيش رد: الكمبيوتر offline أو Paused أو مستني موافقتك.", "warn"); return; }
+    if (r.error) { setMsg($("fileNote"), r.error, "warn"); return; }
+    curDir = r.path || ""; parentDir = r.parent; selPath = null; $("btnDl").disabled = true; $("selName").textContent = "";
+    $("dirPath").textContent = curDir || "(الدرايفات والمجلدات الرئيسية)";
+    $("btnUp").disabled = !curDir;
+    const box = $("dirList"); box.textContent = "";
+    for (const e of r.entries) {
+      const row = document.createElement("div"); row.className = "ev"; row.style.cssText = "cursor:pointer;padding:10px 4px;display:flex;justify-content:space-between;gap:8px";
+      const nm = document.createElement("span"); nm.textContent = (e.dir ? "📁 " : "📄 ") + e.name; nm.style.cssText = "word-break:break-all";
+      const sz = document.createElement("span"); sz.className = "muted"; sz.textContent = e.dir ? "" : fmtSize(e.size);
+      row.appendChild(nm); row.appendChild(sz);
+      row.onclick = () => {
+        if (e.dir) { guard(row, () => browse(e.p)); return; }
+        selPath = e.p; for (const x of box.children) x.style.background = ""; row.style.background = "rgba(217,119,87,.18)";
+        $("selName").textContent = "المحدد: " + e.name + " (" + fmtSize(e.size) + ")"; $("btnDl").disabled = false;
+      };
+      box.appendChild(row);
+    }
+    if (!r.entries.length) box.textContent = "(فاضي)";
+    setMsg($("fileNote"), r.truncated ? `معروض ${r.entries.length} من ${r.total}` : "", "muted");
+  }
+  $("btnDl").onclick = () => guard($("btnDl"), async () => { if (selPath) await download(selPath); });
+  $("upFile").onchange = () => { const f = $("upFile").files[0]; $("btnUp2").disabled = !f; $("upName").textContent = f ? `${f.name} (${fmtSize(f.size)})` : ""; };
+  $("btnUp2").onclick = () => guard($("btnUp2"), async () => {
+    const f = $("upFile").files[0]; if (!f) return; need();
+    if (f.size > 15 * 1048576) throw new Error("الملف أكبر من 15 ميجا.");
+    setMsg($("upNote"), "بيطلب من الكمبيوتر... (لو Ask مفعّل أو الملف برنامج/سكريبت لازم توافق على الشاشة)", "muted");
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const r = await ctl.put(f.name, bytes, { onProgress: (n, tot) => setMsg($("upNote"), `رفع ${n}/${tot}`, "muted") });
+    setMsg($("upNote"), "اترفع ✅ في الكمبيوتر: " + r.path, "ok"); $("upFile").value = ""; $("upName").textContent = ""; $("btnUp2").disabled = true;
+  });
+  $("btnUp").onclick = () => guard($("btnUp"), () => browse(parentDir || ""));
+  $("btnRoots").onclick = () => guard($("btnRoots"), () => browse(""));
+  $("btnBrowse").onclick = () => guard($("btnBrowse"), () => browse(curDir));
+  async function download(p) {
     setMsg($("fileNote"), "بيطلب الملف...", "muted");
     const f = await ctl.getfile(p, { onProgress: (n, tot) => setMsg($("fileNote"), `استلام ${n}/${tot}`, "muted") });
     const url = URL.createObjectURL(new Blob([f.bytes]));
     const a = document.createElement("a"); a.href = url; a.download = f.name; a.textContent = `⬇ ${f.name} (${f.size} bytes)`; a.style.cssText = "display:block;color:#e8946f;margin-top:8px";
     $("fileLinks").prepend(a); setMsg($("fileNote"), "اتحمل وتم التحقق من الـ checksum ✅", "ok"); a.click();
-  });
+  }
+  $("btnFile").onclick = () => guard($("btnFile"), async () => { need(); const p = $("filePath").value.trim(); if (p) await download(p); });
+
+  // ---------- screenshot ----------
+  async function takeShot() {
+    need(); setMsg($("fileNote"), "بيطلب لقطة شاشة...", "muted");
+    const f = await ctl.screenshot({ onProgress: (n, tot) => setMsg($("fileNote"), `استلام ${n}/${tot}`, "muted") });
+    const url = URL.createObjectURL(new Blob([f.bytes], { type: "image/jpeg" }));
+    const box = $("shotBox"); box.textContent = "";
+    const img = document.createElement("img"); img.src = url; img.style.cssText = "width:100%;border-radius:8px;border:1px solid var(--line);margin-top:10px";
+    const a = document.createElement("a"); a.href = url; a.download = f.name; a.textContent = `⬇ ${f.name} (${f.size} bytes)`; a.style.cssText = "display:block;margin-top:6px";
+    box.appendChild(img); box.appendChild(a); setMsg($("fileNote"), "اللقطة وصلت ✅", "ok");
+  }
+  $("btnShot").onclick = () => guard($("btnShot"), takeShot);
+
+  // ---------- voice (dictation into the command box; never auto-runs) ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    $("btnMic").classList.remove("hide");
+    $("btnMic").onclick = () => {
+      const r = new SR(); r.lang = "ar-EG"; r.interimResults = false; r.maxAlternatives = 1;
+      setMsg($("runNote"), "🎤 اتكلم...", "muted"); $("btnMic").disabled = true;
+      r.onresult = (e) => {
+        const t = e.results[0][0].transcript.trim(); $("cmdIn").value = (($("cmdIn").value ? $("cmdIn").value + "\n" : "") + t);
+        if (/لقطة شاشة|سكرين|screenshot/i.test(t)) { tab("Files"); guard($("btnShot"), takeShot); }
+        else setMsg($("runNote"), "اتكتب في الخانة. راجعه وبعدين دوس تشغيل.", "ok");
+      };
+      r.onerror = (e) => setMsg($("runNote"), "الصوت مش شغال: " + e.error, "warn");
+      r.onend = () => { $("btnMic").disabled = false; };
+      try { r.start(); } catch (e) { setMsg($("runNote"), e.message, "warn"); $("btnMic").disabled = false; }
+    };
+  }
 
   // ---------- events ----------
   async function loadEvents() {
@@ -433,7 +623,12 @@ const AAI = (() => {
   $("btnInfo").onclick = () => guard($("btnInfo"), async () => { const r = await ctl.info(); $("moreOut").textContent = r ? JSON.stringify(r.info, null, 1) : "مفيش رد"; });
   $("btnPing").onclick = () => guard($("btnPing"), async () => { const t = Date.now(); const r = await ctl.ping(); $("moreOut").textContent = r ? `pong ${(Date.now() - t) / 1000}s` : "مفيش رد"; });
   $("btnStop").onclick = () => guard($("btnStop"), async () => { const r = await ctl.stop(); $("moreOut").textContent = r ? "تم الإيقاف. الكمبيوتر دلوقتي Paused لحد ما تدوس Resume عنده." : "مفيش رد"; refreshPresence(); });
-  $("btnUnpair").onclick = () => { if (confirm("تفصل الموبايل ده؟")) { localStorage.removeItem(KEY); location.reload(); } };
+  $("btnUnpair").onclick = async () => {
+    if (!confirm("تفصل الكمبيوتر ده من الموبايل؟")) return;
+    store.pcs.splice(store.cur, 1); store.cur = 0;
+    if (!store.pcs.length) { localStorage.removeItem(KEY); location.reload(); return; }
+    dev = store.pcs[0]; await doSave(); startMain();
+  };
   $("btnPinChange").onclick = () => show("vPin");
 
   // ---------- pairing ----------
@@ -441,8 +636,13 @@ const AAI = (() => {
     const txt = $("pairIn").value; setMsg($("pairMsg"), "بيبعت طلب الربط...", "muted");
     const ua = /Android|iPhone|iPad/.exec(navigator.userAgent); const name = "phone: " + (ua ? ua[0] : "browser");
     try {
-      dev = await AAI.pair(txt, name, { onSas: (s) => { $("sas").textContent = s; $("sasBox").classList.remove("hide"); setMsg($("pairMsg"), "مستني Allow من الكمبيوتر...", "muted"); } });
-      $("pairIn").value = ""; show("vPin"); await doSave();
+      const nd = await AAI.pair(txt, name, { onSas: (s) => { $("sas").textContent = s; $("sasBox").classList.remove("hide"); setMsg($("pairMsg"), "مستني Allow من الكمبيوتر...", "muted"); } });
+      $("pairIn").value = "";
+      if (adding) {                       // extra PC: keep the PIN setup that already exists
+        adding = false; $("btnPairBack").classList.add("hide");
+        store.pcs.push(nd); store.cur = store.pcs.length - 1; dev = nd; await doSave(); startMain(); return;
+      }
+      store = { pcs: [nd], cur: 0 }; dev = nd; show("vPin"); await doSave();
     } catch (e) { setMsg($("pairMsg"), e.message, "badc"); $("sasBox").classList.add("hide"); }
   });
   async function afterPin() { await doSave(); startMain(); }
@@ -458,10 +658,10 @@ const AAI = (() => {
     try {
       const salt = AAI.unb64u(s.salt), key = await pinDerive($("pinIn").value, salt);
       const pt = await subtle.decrypt({ name: "AES-GCM", iv: AAI.unb64u(s.iv) }, key, AAI.unb64u(s.ct));
-      dev = JSON.parse(td.decode(pt)); pinKey = key; pinSalt = salt; $("pinIn").value = ""; startMain();
+      store = norm(JSON.parse(td.decode(pt))); dev = store.pcs[store.cur] || store.pcs[0]; pinKey = key; pinSalt = salt; $("pinIn").value = ""; startMain();
     } catch { setMsg($("lockMsg"), "PIN غلط", "badc"); }
   };
-  $("btnWipe").onclick = () => { if (confirm("تمسح الربط من الموبايل؟")) { localStorage.removeItem(KEY); location.reload(); } };
+  $("btnWipe").onclick = () => { if (confirm("تمسح كل الربط من الموبايل؟")) { localStorage.removeItem(KEY); location.reload(); } };
 
   // QR scan (only where the browser supports BarcodeDetector)
   if ("BarcodeDetector" in window && navigator.mediaDevices) {
@@ -481,11 +681,9 @@ const AAI = (() => {
   // ---------- boot ----------
   if (!(crypto && crypto.subtle && crypto.subtle.generateKey)) { $("status").textContent = "المتصفح لازم يكون HTTPS."; }
   (async () => {
-    try { await crypto.subtle.generateKey({ name: "X25519" }, true, ["deriveBits"]); }
-    catch { setMsg($("status"), "المتصفح ده قديم ومش بيدعم التشفير المطلوب (X25519). حدّث Chrome (133+) أو Safari (17+) أو Firefox (130+).", "badc"); return; }
     const s = stored();
     if (s && s.enc) show("vLock");
-    else if (s && s.data) { dev = s.data; startMain(); }
+    else if (s && s.data) { store = norm(s.data); dev = store.pcs[store.cur] || store.pcs[0]; startMain(); }
     else show("vPair");
   })();
 })();
