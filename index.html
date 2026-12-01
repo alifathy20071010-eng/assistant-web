@@ -94,6 +94,18 @@ a{color:var(--acc2)}::selection{background:rgba(217,119,87,.35)}
 <textarea id="taskCmd" placeholder="الأمر" style="margin-top:8px" spellcheck="false"></textarea>
 <button id="btnTaskAdd">إضافة</button><div class="muted">الكمبيوتر هيطلب موافقتك على الشاشة قبل ما المهمة تتضاف.</div><div id="taskMsg"></div></div>
 
+<div id="tSites" class="card hide"><h2>مراقبة المواقع</h2>
+<div class="muted">الكمبيوتر بيفحص اللينكات دي كل فترة، ولو لقى كلام جديد بيبعتلك إشعار في "أحداث". شرط: الكمبيوتر شغال ومتصل بالنت.</div>
+<button id="btnSites" class="ghost">تحديث</button><div id="siteList"></div>
+<h2 style="margin-top:14px">موقع جديد</h2>
+<input id="siteName" placeholder="الاسم (اختياري)"><input id="siteUrl" placeholder="https://..." spellcheck="false" autocapitalize="off" style="margin-top:8px">
+<div class="row" style="margin-top:8px"><input id="siteInt" value="15" inputmode="numeric" placeholder="كل كام دقيقة (5 أو أكتر)"><input id="siteKw" placeholder="كلمة مفتاحية (اختياري)"></div>
+<select id="siteLogin" style="margin-top:8px"><option value="">من غير تسجيل دخول</option><option value="basic">Basic (اسم + باسورد)</option><option value="form">فورم تسجيل دخول</option><option value="cookie">Cookie</option></select>
+<div id="siteLoginBox" class="hide"><input id="siteUser" placeholder="اسم المستخدم" autocomplete="off" autocapitalize="off" style="margin-top:8px"><input id="sitePass" type="password" placeholder="الباسورد" autocomplete="off" style="margin-top:8px">
+<input id="siteLoginUrl" placeholder="لينك صفحة تسجيل الدخول (للفورم)" autocapitalize="off" style="margin-top:8px"><div class="row" style="margin-top:8px"><input id="siteUF" placeholder="خانة الاسم (username)"><input id="sitePF" placeholder="خانة الباسورد (password)"></div>
+<textarea id="siteCookie" placeholder="Cookie: name=value; ..." spellcheck="false" style="margin-top:8px"></textarea></div>
+<button id="btnSiteAdd">إضافة</button><div class="muted">الباسورد بيتبعت مشفّر للكمبيوتر بس، وبيتخزن هناك مشفّر، ومابيرجعش للموبايل ومابيروحش للـ relay. الكمبيوتر هيطلب موافقتك على الشاشة. المواقع اللي محتاجة JavaScript أو كابتشا مش مدعومة.</div><div id="siteMsg"></div></div>
+
 <div id="tMore" class="card hide"><h2>أخرى</h2>
 <button id="btnInfo" class="ghost">معلومات الجهاز</button><button id="btnPing" class="ghost">Ping</button>
 <button id="btnStop" class="bad">⛔ STOP طوارئ</button><pre id="moreOut"></pre>
@@ -361,6 +373,7 @@ const AAI = (() => {
     info() { return this.request({ type: "info" }, ["info"], 30000); }
     ping() { return this.request({ type: "ping" }, ["pong"], 30000); }
     stop() { return this.request({ type: "stop" }, ["stopped"], 30000); }
+    site(op, extra = {}, timeoutMs = 120000) { return this.request(Object.assign({ type: "site_" + op }, extra), ["site_reply"], timeoutMs); }
     task(op, extra = {}, timeoutMs = 120000) { return this.request(Object.assign({ type: "task_" + op }, extra), ["task_reply"], timeoutMs); }
     async presence() {
       for (const { m } of await this.rows("h", 0, 5, true)) {
@@ -477,13 +490,13 @@ const AAI = (() => {
   }
 
   // ---------- tabs ----------
-  const TABS = [["Run", "tRun", "أوامر"], ["Files", "tFiles", "ملفات"], ["Events", "tEvents", "أحداث"], ["Tasks", "tTasks", "مهام"], ["More", "tMore", "أخرى"]];
+  const TABS = [["Run", "tRun", "أوامر"], ["Files", "tFiles", "ملفات"], ["Events", "tEvents", "أحداث"], ["Tasks", "tTasks", "مهام"], ["Sites", "tSites", "مواقع"], ["More", "tMore", "أخرى"]];
   const nav = $("nav");
   for (const [k, id, label] of TABS) { const b = document.createElement("button"); b.textContent = label; b.dataset.k = k; b.onclick = () => tab(k); nav.appendChild(b); }
   function tab(k) {
     for (const [kk, id] of TABS) { $(id).classList.toggle("hide", kk !== k); }
     for (const b of nav.children) b.classList.toggle("on", b.dataset.k === k);
-    if (k === "Events") loadEvents(); if (k === "Tasks") loadTasks();
+    if (k === "Events") loadEvents(); if (k === "Tasks") loadTasks(); if (k === "Sites") guard($("btnSites"), loadSites);
     if (k === "Files" && !dirLoaded && ctl) { dirLoaded = true; guard($("btnRoots"), () => browse("")); }
   }
   async function guard(btn, fn) {
@@ -588,7 +601,7 @@ const AAI = (() => {
     try {
       const evs = await ctl.events(true); evLog = evs.concat(evLog).slice(0, 60);
       const box = $("evList"); box.textContent = "";
-      for (const e of evLog) { const d = document.createElement("div"); d.className = "ev"; d.textContent = new Date(e.time * 1000).toLocaleTimeString() + "  " + e.event + (e.data && Object.keys(e.data).length ? "  " + JSON.stringify(e.data).slice(0, 160) : ""); box.appendChild(d); }
+      for (const e of evLog) { const d = document.createElement("div"); d.className = "ev"; d.textContent = new Date(e.time * 1000).toLocaleTimeString() + "  " + (e.event === "site_changed" ? "🔔 " + e.data.name + ": جديد: " + e.data.added.join(" | ").slice(0, 300) + (e.data.more ? " (+" + e.data.more + ")" : "") + "  " + e.data.url : e.event === "site_error" ? "⚠ " + e.data.name + ": " + e.data.error : e.event + (e.data && Object.keys(e.data).length ? "  " + JSON.stringify(e.data).slice(0, 160) : "")); box.appendChild(d); }
       if (!evLog.length) box.textContent = "(مفيش أحداث جديدة)";
     } catch (e) { $("evList").textContent = e.message; }
   }
@@ -617,6 +630,45 @@ const AAI = (() => {
     setMsg($("taskMsg"), "مستني موافقتك على شاشة الكمبيوتر...", "muted");
     const r = await ctl.task("add", { name: $("taskName").value, cmd: $("taskCmd").value, kind, time: kind === "daily" ? w : null, minutes: kind === "interval" ? parseInt(w) : null }, 180000);
     setMsg($("taskMsg"), r ? r.msg : "مفيش رد", r && r.ok ? "ok" : "warn"); loadTasks();
+  });
+
+  // ---------- sites ----------
+  async function loadSites() {
+    if (!ctl) return; const box = $("siteList"); setMsg($("siteMsg"), "");
+    const r = await ctl.site("list", {}, 30000); box.textContent = "";
+    if (!r || !r.ok) { box.textContent = r ? r.msg : "مفيش رد"; return; }
+    if (!r.sites.length) box.textContent = "(مفيش مواقع)";
+    for (const t of r.sites) {
+      const row = document.createElement("div"); row.className = "ev";
+      const when = t.last_check ? new Date(t.last_check * 1000).toLocaleTimeString() : "لسه";
+      row.textContent = `${t.name}  |  كل ${t.interval} د  |  ${t.enabled ? (t.status === "error" ? "⚠ " + t.error : "شغال") : "متوقف"}  |  ${t.has_login ? "🔒 بتسجيل دخول" : "مفتوح"}  |  آخر فحص: ${when}  |  ${t.url}`;
+      for (const [label, op] of [["⟳", "check"], [t.enabled ? "⏸" : "⏯", t.enabled ? "disable" : "enable"], ["🗑", "remove"]]) {
+        const b = document.createElement("button"); b.className = "ghost"; b.textContent = label; b.style.padding = "4px 10px";
+        b.onclick = () => guard(b, async () => { const x = await ctl.site(op, { site_id: t.id }); setMsg($("siteMsg"), x ? (x.msg + (x.result && x.result.error ? ": " + x.result.error : "")) : "مفيش رد", x && x.ok ? "ok" : "warn"); loadSites(); });
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    }
+  }
+  $("btnSites").onclick = () => guard($("btnSites"), loadSites);
+  $("siteLogin").onchange = () => {
+    const k = $("siteLogin").value; $("siteLoginBox").classList.toggle("hide", !k);
+    for (const id of ["siteUser", "sitePass"]) $(id).classList.toggle("hide", k === "cookie");
+    for (const id of ["siteLoginUrl", "siteUF", "sitePF"]) $(id).parentElement === $("siteLoginBox") ? $(id).classList.toggle("hide", k !== "form") : $(id).parentElement.classList.toggle("hide", k !== "form");
+    $("siteCookie").classList.toggle("hide", k !== "cookie");
+  };
+  $("btnSiteAdd").onclick = () => guard($("btnSiteAdd"), async () => {
+    need(); const k = $("siteLogin").value; let login = null;
+    if (k) {
+      login = { kind: k };
+      if (k === "cookie") login.cookie = $("siteCookie").value.trim();
+      else { login.user = $("siteUser").value; login.password = $("sitePass").value; if (k === "form") { login.login_url = $("siteLoginUrl").value.trim() || $("siteUrl").value.trim(); if ($("siteUF").value.trim()) login.user_field = $("siteUF").value.trim(); if ($("sitePF").value.trim()) login.pass_field = $("sitePF").value.trim(); } }
+    }
+    setMsg($("siteMsg"), "مستني موافقتك على شاشة الكمبيوتر...", "muted");
+    const r = await ctl.site("add", { name: $("siteName").value, url: $("siteUrl").value.trim(), interval: parseInt($("siteInt").value) || 15, keyword: $("siteKw").value, login }, 180000);
+    setMsg($("siteMsg"), r ? r.msg : "مفيش رد", r && r.ok ? "ok" : "warn");
+    if (r && r.ok) { $("sitePass").value = ""; $("siteCookie").value = ""; }
+    loadSites();
   });
 
   // ---------- more ----------
