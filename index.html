@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Assistant.AI phone page 3.4.1 (live screen + power + on-screen mouse buttons) -->
+<!-- Assistant.AI phone page 3.4.2 (live screen + power + on-screen mouse buttons, drag-hold fixes) -->
 <html lang="ar" dir="ltr">
 <head>
 <meta charset="utf-8">
@@ -787,6 +787,7 @@ const AAI = (() => {
       if (!p.moved && Math.hypot(p.x - p.sx, p.y - p.sy) > 10) { p.moved = true; clearTimeout(g.lt); }
       if (!p.moved || g.consumed && !g.dragging) return;
       if (panMode || !liveCtl) { view.tx += p.x - (p.lx ?? p.sx); view.ty += p.y - (p.ly ?? p.sy); p.lx = p.x; p.ly = p.y; applyView(); return; }
+      if (dragHold) { qop(Object.assign({ k: "move" }, npos(e)), false); flash(e); return; }
       if (!g.dragging) { g.dragging = true; qop(Object.assign({ k: "move" }, npos({ clientX: p.sx, clientY: p.sy })), false); qop({ k: "down", b: e.pointerType === "mouse" && p.btn === 2 ? "right" : "left" }, true); }
       qop(Object.assign({ k: "move" }, npos(e)), false); flash(e);
     } else if (g.type === "two" && P.size === 2) {
@@ -817,6 +818,7 @@ const AAI = (() => {
   LV.addEventListener("pointerup", endPtr); LV.addEventListener("pointercancel", endPtr);
   function tapAt(e) {
     if (!liveCtl) { mouseHint(); return; }
+    if (dragHold) { setMsg($("liveMsg"), "زرار الماوس مضغوط (سحب): حرّك إيدك على الشاشة أو دوس «إفلات»", "muted"); return; }
     const pos = npos(e), now = Date.now();
     flash(e);
     if (lastTap && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
@@ -832,7 +834,7 @@ const AAI = (() => {
 
   // ----- on-screen mouse buttons (act at the last touched point) -----
   function mouseHint() { setMsg($("liveMsg"), 'التحكم مش شغال: اقفل البث وابدأه بوضع «تحكم كامل»', "warn"); }
-  function mAct(o) { if (!liveOn || !liveCtl) return mouseHint(); if (dragHold && o.k !== "up") return; qop(Object.assign(o, curPos), true); LP.classList.add("on"); setTimeout(() => LP.classList.remove("on"), 60); }
+  function mAct(o) { if (!liveOn || !liveCtl) return mouseHint(); if (dragHold && o.k !== "up") { setMsg($("liveMsg"), "دوس «إفلات» الأول قبل أي زرار تاني", "muted"); return; } qop(Object.assign(o, curPos), true); LP.classList.add("on"); setTimeout(() => LP.classList.remove("on"), 60); }
   $("mLeft").onclick = () => mAct({ k: "click", b: "left", n: 1 });
   $("mRight").onclick = () => mAct({ k: "click", b: "right", n: 1 });
   $("mDbl").onclick = () => mAct({ k: "click", b: "left", n: 2 });
@@ -919,7 +921,9 @@ const AAI = (() => {
     liveTimer = setInterval(pollFrames, 550); livePingT = setInterval(() => ctl.livePing().catch(() => {}), 10000); pollFrames();
   }
   async function stopLive(reason, fromPc) {
-    if (!liveOn && !fromPc) return; liveOn = false;
+    if (!liveOn && !fromPc) return;
+    if (liveOn && liveCtl && dragHold && !fromPc) { qop(Object.assign({ k: "up", b: "left" }, curPos), true); await sendChain.catch(() => {}); }
+    liveOn = false;
     clearInterval(liveTimer); clearInterval(livePingT); flushOps(); ctl.poll = 1500;
     if (!fromPc) { try { await ctl.liveStop(); } catch { /* ignore */ } }
     $("btnLive").textContent = "▶ ابدأ البث"; $("liveState").textContent = ""; $("liveTools").classList.add("hide"); $("liveKeys").classList.add("hide"); $("liveMouse").classList.add("hide"); dragHold = false; $("mDrag").textContent = "سحب"; $("mDrag").classList.remove("on"); LP.classList.remove("stay");
