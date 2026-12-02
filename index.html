@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Assistant.AI phone page 3.4.0 (live screen + power) -->
+<!-- Assistant.AI phone page 3.4.1 (live screen + power + on-screen mouse buttons) -->
 <html lang="ar" dir="ltr">
 <head>
 <meta charset="utf-8">
@@ -38,9 +38,9 @@ nav button:hover{background:transparent;color:var(--fg)}nav button.on{background
 .lv{position:relative;overflow:hidden;background:#000;border:1px solid var(--line);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;min-height:120px;margin-top:10px}
 .lv img{display:block;width:100%;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none}
 .lv .ptr{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid var(--acc);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s}
-.lv .ptr.on{opacity:1;transition:none}
+.lv .ptr.on{opacity:1;transition:none}.lv .ptr.stay{opacity:1}
 .keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.keys button{margin:0;padding:7px 10px;font-size:13px;font-family:var(--mono)}.keys button.on{background:var(--acc);color:#1a1714;border-color:var(--acc)}
-.tools button{margin:6px 6px 0 0;padding:8px 12px;font-size:14px}
+.tools button{margin:6px 6px 0 0;padding:8px 12px;font-size:14px}.tools button.on{background:var(--acc);color:#1a1714;border-color:var(--acc)}
 #liveType{position:absolute;left:-9999px;width:10px;height:10px;opacity:0}
 details{margin-top:12px}summary{cursor:pointer;color:var(--acc2);font-size:13px}
 a{color:var(--acc2)}::selection{background:rgba(217,119,87,.35)}
@@ -102,9 +102,12 @@ a{color:var(--acc2)}::selection{background:rgba(217,119,87,.35)}
 <div id="liveMsg"></div>
 <div id="liveTools" class="tools hide">
 <button id="btnPan" class="ghost">✋ تحريك</button><button id="btnZin" class="ghost">＋</button><button id="btnZout" class="ghost">－</button><button id="btnZfit" class="ghost">⤢ ملء</button><button id="btnKb" class="ghost">⌨ كيبورد</button><button id="btnKeys" class="ghost">⌥ مفاتيح</button></div>
+<div id="liveMouse" class="tools hide">
+<button id="mLeft">🖱 شمال</button><button id="mRight" class="ghost">يمين</button><button id="mDbl" class="ghost">دبل</button><button id="mDrag" class="ghost">سحب</button><button id="mScrU" class="ghost">▲ سكرول</button><button id="mScrD" class="ghost">▼</button>
+</div>
 <div id="liveKeys" class="keys hide"></div>
 <textarea id="liveType" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-<div class="muted" id="liveHelp" style="margin-top:8px">لمسة = ضغطة | لمستين سريعتين = دبل كليك | ضغطة طويلة = كليك يمين | اسحب بإصبع = سحب | اسحب بإصبعين = سكرول | قرّب بإصبعين = تكبير</div>
+<div class="muted" id="liveHelp" style="margin-top:8px">المسي الشاشة عشان تحط المؤشر (الدايرة)، وبعدين دوس زرار من اللي تحت: شمال / يمين / دبل / سكرول. سحب: دوس «سحب»، حرّك إيدك على الشاشة، وبعدين «إفلات». أو من غير أزرار: لمسة = شمال، لمستين = دبل، ضغطة طويلة = يمين، إصبعين = سكرول وتكبير.</div>
 <h2 style="margin-top:16px">⏻ الطاقة</h2>
 <div class="tools"><button id="pwLock" class="ghost">🔒 قفل</button><button id="pwSleep" class="ghost">😴 سكون</button><button id="pwRestart" class="ghost">🔄 إعادة تشغيل</button><button id="pwShutdown" class="bad">⏻ إيقاف</button><button id="pwCancel" class="ghost">↩ إلغاء</button></div>
 <div class="muted">إعادة التشغيل والإيقاف بيستنوا 30 ثانية، وتقدر تلغي بزرار "إلغاء" أو STOP على الكمبيوتر. بعد الإيقاف الكمبيوتر مش هيرد لحد ما تشغله (Wake-on-LAN تحت).</div><div id="pwMsg"></div>
@@ -715,6 +718,7 @@ const AAI = (() => {
   let liveOn = false, liveCtl = false, liveLast = 0, liveTimer = null, livePingT = null, liveFrames = 0, liveBytes = 0, liveNote = "";
   let liveStart = 0, liveTierW = 0, liveKb = 0, fpsCount = 0, fpsT = 0, fps = 0, liveBusy = false, panMode = false, sticky = new Set();
   let view = { s: 1, tx: 0, ty: 0 }, opsQ = [], opsTimer = null, sendChain = Promise.resolve(), lastUrl = null;
+  let curPos = { nx: 0.5, ny: 0.5 }, dragHold = false;
   const LV = $("liveBox"), LI = $("liveImg"), LP = $("livePtr");
   const fmtMB = (b) => (b / 1048576).toFixed(1) + " MB";
 
@@ -754,6 +758,7 @@ const AAI = (() => {
   function flash(ev) {
     const r = LV.getBoundingClientRect(); LP.style.left = ev.clientX - r.left + "px"; LP.style.top = ev.clientY - r.top + "px";
     LP.classList.add("on"); setTimeout(() => LP.classList.remove("on"), 60);
+    curPos = npos(ev); if (liveCtl) LP.classList.add("stay");
   }
 
   // ----- gestures (pointer events: touch + mouse) -----
@@ -811,7 +816,7 @@ const AAI = (() => {
   };
   LV.addEventListener("pointerup", endPtr); LV.addEventListener("pointercancel", endPtr);
   function tapAt(e) {
-    if (!liveCtl) return;
+    if (!liveCtl) { mouseHint(); return; }
     const pos = npos(e), now = Date.now();
     flash(e);
     if (lastTap && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
@@ -824,6 +829,20 @@ const AAI = (() => {
     if (!liveOn || !liveCtl) return; e.preventDefault();
     qop(Object.assign({ k: "move" }, npos(e)), false); qop({ k: "scroll", dy: Math.round(e.deltaY), dx: Math.round(e.deltaX) }, true);
   }, { passive: false });
+
+  // ----- on-screen mouse buttons (act at the last touched point) -----
+  function mouseHint() { setMsg($("liveMsg"), 'التحكم مش شغال: اقفل البث وابدأه بوضع «تحكم كامل»', "warn"); }
+  function mAct(o) { if (!liveOn || !liveCtl) return mouseHint(); if (dragHold && o.k !== "up") return; qop(Object.assign(o, curPos), true); LP.classList.add("on"); setTimeout(() => LP.classList.remove("on"), 60); }
+  $("mLeft").onclick = () => mAct({ k: "click", b: "left", n: 1 });
+  $("mRight").onclick = () => mAct({ k: "click", b: "right", n: 1 });
+  $("mDbl").onclick = () => mAct({ k: "click", b: "left", n: 2 });
+  $("mScrU").onclick = () => mAct({ k: "scroll", dy: -360, dx: 0 });
+  $("mScrD").onclick = () => mAct({ k: "scroll", dy: 360, dx: 0 });
+  $("mDrag").onclick = () => {
+    if (!liveOn || !liveCtl) return mouseHint();
+    dragHold = !dragHold; qop(Object.assign({ k: dragHold ? "down" : "up", b: "left" }, curPos), true);
+    $("mDrag").textContent = dragHold ? "✋ إفلات" : "سحب"; $("mDrag").classList.toggle("on", dragHold);
+  };
 
   // ----- keyboard -----
   const T = $("liveType"); let prevVal = "";
@@ -895,7 +914,7 @@ const AAI = (() => {
     if (r.type === "live_error") { setMsg($("liveMsg"), r.error, "warn"); return; }
     liveOn = true; liveCtl = r.mode === "control"; liveFrames = 0; liveBytes = 0; liveStart = Date.now(); fpsT = Date.now(); fpsCount = 0; fps = 0; view = { s: 1, tx: 0, ty: 0 };
     ctl.poll = 600;
-    LV.classList.remove("hide"); $("liveTools").classList.remove("hide"); $("btnLive").textContent = "⏹ إيقاف البث"; $("liveState").textContent = liveCtl ? " 🔴 تحكم" : " 👁 مشاهدة";
+    LV.classList.remove("hide"); $("liveTools").classList.remove("hide"); if (liveCtl) $("liveMouse").classList.remove("hide"); $("btnLive").textContent = "⏹ إيقاف البث"; $("liveState").textContent = liveCtl ? " 🔴 تحكم" : " 👁 مشاهدة";
     setMsg($("liveMsg"), r.cleanup === false ? "تنبيه: نضّف الـ relay مش متركّب، البث هيقف بعد حوالي 40MB. شغّل supabase_setup.sql الجديد." : "", "warn");
     liveTimer = setInterval(pollFrames, 550); livePingT = setInterval(() => ctl.livePing().catch(() => {}), 10000); pollFrames();
   }
@@ -903,7 +922,7 @@ const AAI = (() => {
     if (!liveOn && !fromPc) return; liveOn = false;
     clearInterval(liveTimer); clearInterval(livePingT); flushOps(); ctl.poll = 1500;
     if (!fromPc) { try { await ctl.liveStop(); } catch { /* ignore */ } }
-    $("btnLive").textContent = "▶ ابدأ البث"; $("liveState").textContent = ""; $("liveTools").classList.add("hide"); $("liveKeys").classList.add("hide");
+    $("btnLive").textContent = "▶ ابدأ البث"; $("liveState").textContent = ""; $("liveTools").classList.add("hide"); $("liveKeys").classList.add("hide"); $("liveMouse").classList.add("hide"); dragHold = false; $("mDrag").textContent = "سحب"; $("mDrag").classList.remove("on"); LP.classList.remove("stay");
     LV.classList.add("hide"); LI.removeAttribute("src"); if (lastUrl) { URL.revokeObjectURL(lastUrl); lastUrl = null; }
     $("liveStat").textContent = liveFrames ? `انتهى: ${liveFrames} لقطة، ${fmtMB(liveBytes)}` : "";
     if (reason) setMsg($("liveMsg"), reason, fromPc ? "warn" : "muted");
