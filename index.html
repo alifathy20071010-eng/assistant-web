@@ -314,8 +314,8 @@ const AAI = (() => {
   }
 
   // ----- Supabase Auth (multi-user). When SUPA_URL is not configured the page stays in legacy single-user mode. -----
-  const SUPA_URL = (window.AA_SUPA && window.AA_SUPA.url) || "__SUPA_URL__";
-  const SUPA_KEY = (window.AA_SUPA && window.AA_SUPA.key) || "__SUPA_KEY__";
+  const SUPA_URL = (window.AA_SUPA && window.AA_SUPA.url) || "https://uoagppjmyqjmdjehdjcc.supabase.co";
+  const SUPA_KEY = (window.AA_SUPA && window.AA_SUPA.key) || "sb_publishable_32R612ovgKLy-EG3RItVpw_GHRf9RLn";
   const authOn = SUPA_URL.startsWith("http");
   let auth = null;
   try { auth = JSON.parse(localStorage.getItem("aa_auth_v1") || "null"); } catch { auth = null; }
