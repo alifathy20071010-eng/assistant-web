@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Assistant.AI phone page 3.4.0 (live screen + power) -->
 <html lang="ar" dir="ltr">
 <head>
 <meta charset="utf-8">
@@ -34,6 +35,14 @@ nav button:hover{background:transparent;color:var(--fg)}nav button.on{background
 .sas{font-family:var(--mono);font-size:42px;letter-spacing:6px;text-align:center;color:var(--acc);font-weight:700;margin:14px 0;direction:ltr}
 .hide{display:none}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:start}
 .ev{font-size:13px;padding:8px 0;border-bottom:1px solid var(--line);font-family:var(--mono);direction:ltr;text-align:left}
+.lv{position:relative;overflow:hidden;background:#000;border:1px solid var(--line);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;min-height:120px;margin-top:10px}
+.lv img{display:block;width:100%;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none}
+.lv .ptr{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid var(--acc);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s}
+.lv .ptr.on{opacity:1;transition:none}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.keys button{margin:0;padding:7px 10px;font-size:13px;font-family:var(--mono)}.keys button.on{background:var(--acc);color:#1a1714;border-color:var(--acc)}
+.tools button{margin:6px 6px 0 0;padding:8px 12px;font-size:14px}
+#liveType{position:absolute;left:-9999px;width:10px;height:10px;opacity:0}
+details{margin-top:12px}summary{cursor:pointer;color:var(--acc2);font-size:13px}
 a{color:var(--acc2)}::selection{background:rgba(217,119,87,.35)}
 </style>
 </head>
@@ -84,6 +93,25 @@ a{color:var(--acc2)}::selection{background:rgba(217,119,87,.35)}
 <h2 style="margin-top:16px">أو اكتب المسار</h2>
 <input id="filePath" placeholder="C:\Users\...\file.pdf" spellcheck="false" autocapitalize="off" autocomplete="off">
 <button id="btnFile">⬇ تحميل</button><button id="btnShot" class="ghost">📸 لقطة شاشة</button><div class="muted" id="fileNote"></div><div id="shotBox"></div><div id="fileLinks"></div></div>
+
+<div id="tLive" class="card hide"><h2>🖥 الشاشة المباشرة</h2>
+<div class="row"><select id="liveMode"><option value="control">تحكم كامل</option><option value="view">مشاهدة فقط</option></select><select id="liveQ"><option value="auto">جودة تلقائية</option><option value="saver">توفير نت</option><option value="sharp">وضوح أعلى</option></select></div>
+<button id="btnLive">▶ ابدأ البث</button><span id="liveState" class="muted"></span>
+<div id="liveStat" class="muted" style="direction:ltr;text-align:left"></div>
+<div id="liveBox" class="lv hide"><img id="liveImg" alt="" draggable="false"><div id="livePtr" class="ptr"></div></div>
+<div id="liveMsg"></div>
+<div id="liveTools" class="tools hide">
+<button id="btnPan" class="ghost">✋ تحريك</button><button id="btnZin" class="ghost">＋</button><button id="btnZout" class="ghost">－</button><button id="btnZfit" class="ghost">⤢ ملء</button><button id="btnKb" class="ghost">⌨ كيبورد</button><button id="btnKeys" class="ghost">⌥ مفاتيح</button></div>
+<div id="liveKeys" class="keys hide"></div>
+<textarea id="liveType" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+<div class="muted" id="liveHelp" style="margin-top:8px">لمسة = ضغطة | لمستين سريعتين = دبل كليك | ضغطة طويلة = كليك يمين | اسحب بإصبع = سحب | اسحب بإصبعين = سكرول | قرّب بإصبعين = تكبير</div>
+<h2 style="margin-top:16px">⏻ الطاقة</h2>
+<div class="tools"><button id="pwLock" class="ghost">🔒 قفل</button><button id="pwSleep" class="ghost">😴 سكون</button><button id="pwRestart" class="ghost">🔄 إعادة تشغيل</button><button id="pwShutdown" class="bad">⏻ إيقاف</button><button id="pwCancel" class="ghost">↩ إلغاء</button></div>
+<div class="muted">إعادة التشغيل والإيقاف بيستنوا 30 ثانية، وتقدر تلغي بزرار "إلغاء" أو STOP على الكمبيوتر. بعد الإيقاف الكمبيوتر مش هيرد لحد ما تشغله (Wake-on-LAN تحت).</div><div id="pwMsg"></div>
+<details><summary>Wake-on-LAN (تشغيل الكمبيوتر من بعيد)</summary>
+<div class="muted" style="margin-top:8px">1) في الـ BIOS فعّل Wake on LAN (أو Power On By PCI-E). 2) في ويندوز: Device Manager > Network adapters > الكارت > Power Management > Allow this device to wake the computer + Only allow a magic packet. وكمان Advanced > Wake on Magic Packet = Enabled. 3) قفّل Fast Startup (Control Panel > Power Options > Choose what the power buttons do). 4) الكمبيوتر لازم يكون متوصل بكابل شبكة (الواي فاي في الغالب مابيصحّيش من الإيقاف الكامل). 5) الباكت لازم يتبعت من جهاز على نفس الشبكة المحلية (راوتر فيه Wake-on-LAN أو تطبيق على موبايل متوصل بنفس الواي فاي). من برّه البيت مافيش طريقة مباشرة، محتاج جهاز تاني شغال دايما. ده الـ MAC بتاع الكمبيوتر ده:</div>
+<button id="btnMac" class="ghost">اعرض MAC</button><pre id="macOut" class="hide"></pre></details>
+</div>
 
 <div id="tEvents" class="card hide"><h2>أحداث الكمبيوتر</h2><button id="btnEv" class="ghost">تحديث</button><div id="evList"></div></div>
 
@@ -373,6 +401,17 @@ const AAI = (() => {
     info() { return this.request({ type: "info" }, ["info"], 30000); }
     ping() { return this.request({ type: "ping" }, ["pong"], 30000); }
     stop() { return this.request({ type: "stop" }, ["stopped"], 30000); }
+    liveStart(o = {}) { return this.request({ type: "live_start", mode: o.mode || "view", stream: o.stream !== false, quality: o.quality || "auto" }, ["live_ready", "live_error"], o.timeoutMs || 180000); }
+    liveStop() { return this.request({ type: "live_stop" }, ["live_stopped"], 15000); }
+    livePing() { return this.send({ type: "live_ping" }); }
+    liveStat(ms) { return this.send({ type: "live_stat", ms: Math.round(ms) }); }
+    liveCfg(quality) { return this.send({ type: "live_cfg", quality }); }
+    sendOps(ops) { return this.send({ type: "input", ops }); }
+    agent(plan, ms = 180000) { return this.request(Array.isArray(plan) ? { type: "agent", plan } : { type: "agent", catalog: true }, ["agent_reply"], ms); }
+    power(op, confirm = false) { return this.request({ type: "power", op, confirm }, ["power_reply"], 180000); }
+    // newest messages on the live channel (frames, live_end, input_error): ascending, at most 6, only ids after `after`
+    async liveRows(after) { return (await this.rows("v", after, 6, true)).sort((a, b) => a.id - b.id); }
+    async liveLatest() { return this.latest("v"); }
     site(op, extra = {}, timeoutMs = 120000) { return this.request(Object.assign({ type: "site_" + op }, extra), ["site_reply"], timeoutMs); }
     task(op, extra = {}, timeoutMs = 120000) { return this.request(Object.assign({ type: "task_" + op }, extra), ["task_reply"], timeoutMs); }
     async presence() {
@@ -490,12 +529,13 @@ const AAI = (() => {
   }
 
   // ---------- tabs ----------
-  const TABS = [["Run", "tRun", "أوامر"], ["Files", "tFiles", "ملفات"], ["Events", "tEvents", "أحداث"], ["Tasks", "tTasks", "مهام"], ["Sites", "tSites", "مواقع"], ["More", "tMore", "أخرى"]];
+  const TABS = [["Run", "tRun", "أوامر"], ["Files", "tFiles", "ملفات"], ["Live", "tLive", "شاشة"], ["Events", "tEvents", "أحداث"], ["Tasks", "tTasks", "مهام"], ["Sites", "tSites", "مواقع"], ["More", "tMore", "أخرى"]];
   const nav = $("nav");
   for (const [k, id, label] of TABS) { const b = document.createElement("button"); b.textContent = label; b.dataset.k = k; b.onclick = () => tab(k); nav.appendChild(b); }
   function tab(k) {
     for (const [kk, id] of TABS) { $(id).classList.toggle("hide", kk !== k); }
     for (const b of nav.children) b.classList.toggle("on", b.dataset.k === k);
+    if (k !== "Live" && typeof liveOn !== "undefined" && liveOn) stopLive("خرجت من تبويب الشاشة");
     if (k === "Events") loadEvents(); if (k === "Tasks") loadTasks(); if (k === "Sites") guard($("btnSites"), loadSites);
     if (k === "Files" && !dirLoaded && ctl) { dirLoaded = true; guard($("btnRoots"), () => browse("")); }
   }
@@ -670,6 +710,223 @@ const AAI = (() => {
     if (r && r.ok) { $("sitePass").value = ""; $("siteCookie").value = ""; }
     loadSites();
   });
+
+    // ---------- live screen ----------
+  let liveOn = false, liveCtl = false, liveLast = 0, liveTimer = null, livePingT = null, liveFrames = 0, liveBytes = 0, liveNote = "";
+  let liveStart = 0, liveTierW = 0, liveKb = 0, fpsCount = 0, fpsT = 0, fps = 0, liveBusy = false, panMode = false, sticky = new Set();
+  let view = { s: 1, tx: 0, ty: 0 }, opsQ = [], opsTimer = null, sendChain = Promise.resolve(), lastUrl = null;
+  const LV = $("liveBox"), LI = $("liveImg"), LP = $("livePtr");
+  const fmtMB = (b) => (b / 1048576).toFixed(1) + " MB";
+
+  function applyView() {
+    const w = LV.clientWidth, h = LV.clientHeight;
+    view.s = Math.min(6, Math.max(1, view.s));
+    view.tx = Math.min(0, Math.max(w - w * view.s, view.tx)); view.ty = Math.min(0, Math.max(h - h * view.s, view.ty));
+    LI.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.s})`;
+  }
+  const zoomAt = (cx, cy, f) => { const ns = Math.min(6, Math.max(1, view.s * f)), r = ns / view.s; view.tx = cx - (cx - view.tx) * r; view.ty = cy - (cy - view.ty) * r; view.s = ns; applyView(); };
+  $("btnZin").onclick = () => zoomAt(LV.clientWidth / 2, LV.clientHeight / 2, 1.5);
+  $("btnZout").onclick = () => zoomAt(LV.clientWidth / 2, LV.clientHeight / 2, 1 / 1.5);
+  $("btnZfit").onclick = () => { view = { s: 1, tx: 0, ty: 0 }; applyView(); };
+  $("btnPan").onclick = () => { panMode = !panMode; $("btnPan").classList.toggle("on", panMode); $("btnPan").style.background = panMode ? "var(--acc)" : ""; $("btnPan").style.color = panMode ? "#1a1714" : ""; };
+
+  function liveStatus() {
+    const sec = liveOn ? Math.round((Date.now() - liveStart) / 1000) : 0;
+    $("liveStat").textContent = liveOn ? `${fps.toFixed(1)} fps · ${liveTierW}px · ${liveKb} KB/frame · data ${fmtMB(liveBytes)} · ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` + (liveNote ? " · " + liveNote : "") : "";
+  }
+
+  // ----- sending input (batched, in order) -----
+  function qop(o, now) {
+    if (!liveOn || !liveCtl) return;
+    if (o.k === "move" && opsQ.length && opsQ[opsQ.length - 1].k === "move") opsQ[opsQ.length - 1] = o; else opsQ.push(o);
+    if (now) flushOps(); else if (!opsTimer) opsTimer = setTimeout(flushOps, 110);
+  }
+  function flushOps() {
+    clearTimeout(opsTimer); opsTimer = null;
+    if (!opsQ.length) return; const batch = opsQ.splice(0, 50);
+    sendChain = sendChain.then(() => ctl.sendOps(batch)).catch((e) => setMsg($("liveMsg"), "ما اتبعتش: " + (e.message || e), "warn"));
+    if (opsQ.length) flushOps();
+  }
+  function npos(ev) {
+    const r = LI.getBoundingClientRect();
+    return { nx: Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), ny: Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height)) };
+  }
+  function flash(ev) {
+    const r = LV.getBoundingClientRect(); LP.style.left = ev.clientX - r.left + "px"; LP.style.top = ev.clientY - r.top + "px";
+    LP.classList.add("on"); setTimeout(() => LP.classList.remove("on"), 60);
+  }
+
+  // ----- gestures (pointer events: touch + mouse) -----
+  const P = new Map(); let lastTap = null, tapTimer = null, g = null;
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  LV.addEventListener("contextmenu", (e) => e.preventDefault());
+  LV.addEventListener("pointerdown", (e) => {
+    if (!liveOn) return; LV.setPointerCapture(e.pointerId);
+    P.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: Date.now(), moved: false, ev: e, btn: e.button });
+    if (P.size === 1) {
+      g = { type: "one", dragging: false, long: false, consumed: false };
+      if (e.pointerType === "mouse" && e.button === 2) { g.consumed = true; qop(Object.assign({ k: "click", b: "right" }, npos(e)), true); flash(e); }
+      else g.lt = setTimeout(() => {
+        const p = P.get(e.pointerId); if (!p || p.moved || P.size !== 1 || g.consumed) return;
+        g.long = g.consumed = true; if (liveCtl) { qop(Object.assign({ k: "click", b: "right" }, npos(p.ev)), true); flash(p.ev); if (navigator.vibrate) navigator.vibrate(30); }
+      }, 550);
+    } else if (P.size === 2) {
+      clearTimeout(g && g.lt); if (g && g.dragging) { const [a] = [...P.values()]; qop(Object.assign({ k: "move" }, npos(a.ev)), false); qop({ k: "up", b: "left" }, true); }
+      const [a, b] = [...P.values()]; g = { type: "two", d0: dist(a, b), sx: (a.x + b.x) / 2, sy: (a.y + b.y) / 2, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, mode: null, accum: 0, scrollAcc: 0, scrollAccX: 0 };
+    }
+  });
+  LV.addEventListener("pointermove", (e) => {
+    const p = P.get(e.pointerId); if (!p || !g) return;
+    p.x = e.clientX; p.y = e.clientY; p.ev = e;
+    if (g.type === "one") {
+      if (!p.moved && Math.hypot(p.x - p.sx, p.y - p.sy) > 10) { p.moved = true; clearTimeout(g.lt); }
+      if (!p.moved || g.consumed && !g.dragging) return;
+      if (panMode || !liveCtl) { view.tx += p.x - (p.lx ?? p.sx); view.ty += p.y - (p.ly ?? p.sy); p.lx = p.x; p.ly = p.y; applyView(); return; }
+      if (!g.dragging) { g.dragging = true; qop(Object.assign({ k: "move" }, npos({ clientX: p.sx, clientY: p.sy })), false); qop({ k: "down", b: e.pointerType === "mouse" && p.btn === 2 ? "right" : "left" }, true); }
+      qop(Object.assign({ k: "move" }, npos(e)), false); flash(e);
+    } else if (g.type === "two" && P.size === 2) {
+      const [a, b] = [...P.values()], d = dist(a, b), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const scale = d / (g.d0 || 1);
+      if (!g.mode && (Math.abs(scale - 1) > 0.12 || Math.hypot(mx - g.sx, my - g.sy) > 14)) g.mode = Math.abs(scale - 1) > 0.12 && Math.abs(scale - 1) * 120 > Math.hypot(mx - g.sx, my - g.sy) ? "pinch" : "scroll";
+      if (g.mode === "pinch") { const r = LV.getBoundingClientRect(); zoomAt(mx - r.left, my - r.top, d / (g.dLast || g.d0)); view.tx += mx - g.mx; view.ty += my - g.my; applyView(); g.dLast = d; }
+      else if (g.mode === "scroll" && liveCtl) {
+        g.scrollAcc += my - g.my; g.scrollAccX += mx - g.mx;
+        if (Math.abs(g.scrollAcc) >= 8 || Math.abs(g.scrollAccX) >= 8) {
+          qop({ k: "move", ...npos({ clientX: mx, clientY: my }) }, false);
+          qop({ k: "scroll", dy: Math.round(-g.scrollAcc * 4), dx: Math.round(-g.scrollAccX * 4) }, true); g.scrollAcc = 0; g.scrollAccX = 0;
+        }
+      }
+      g.mx = mx; g.my = my; if (g.mode !== "pinch") g.dLast = d;
+    }
+  });
+  const endPtr = (e) => {
+    const p = P.get(e.pointerId); if (!p) return; P.delete(e.pointerId);
+    if (!g) return;
+    if (g.type === "one" && P.size === 0) {
+      clearTimeout(g.lt);
+      if (g.dragging) { qop(Object.assign({ k: "move" }, npos(e)), false); qop({ k: "up", b: "left" }, true); }
+      else if (!p.moved && !g.consumed && e.type === "pointerup") tapAt(e);
+      g = null;
+    } else if (g.type === "two" && P.size === 0) g = null;
+  };
+  LV.addEventListener("pointerup", endPtr); LV.addEventListener("pointercancel", endPtr);
+  function tapAt(e) {
+    if (!liveCtl) return;
+    const pos = npos(e), now = Date.now();
+    flash(e);
+    if (lastTap && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
+      clearTimeout(tapTimer); lastTap = null; qop(Object.assign({ k: "click", b: "left", n: 2 }, pos), true); return;
+    }
+    lastTap = { t: now, x: e.clientX, y: e.clientY };
+    tapTimer = setTimeout(() => { lastTap = null; qop(Object.assign({ k: "click", b: "left", n: 1 }, pos), true); }, 300);
+  }
+  LV.addEventListener("wheel", (e) => {
+    if (!liveOn || !liveCtl) return; e.preventDefault();
+    qop(Object.assign({ k: "move" }, npos(e)), false); qop({ k: "scroll", dy: Math.round(e.deltaY), dx: Math.round(e.deltaX) }, true);
+  }, { passive: false });
+
+  // ----- keyboard -----
+  const T = $("liveType"); let prevVal = "";
+  const comboWith = (k) => [...sticky, k].join("+");
+  function sendKey(k) { qop({ k: "key", c: comboWith(k) }, true); clearSticky(); }
+  function clearSticky() { sticky.clear(); for (const b of $("liveKeys").querySelectorAll("button[data-m]")) b.classList.remove("on"); }
+  $("btnKb").onclick = () => { if (!liveOn) return; T.focus(); };
+  $("btnKeys").onclick = () => $("liveKeys").classList.toggle("hide");
+  (() => {
+    const wrap = $("liveKeys");
+    const mk = (label, fn, mod) => { const b = document.createElement("button"); b.className = "ghost"; b.textContent = label; if (mod) b.dataset.m = mod; b.onclick = fn; wrap.appendChild(b); };
+    for (const [l, m] of [["Ctrl", "ctrl"], ["Alt", "alt"], ["Shift", "shift"], ["Win", "win"]]) mk(l, function () { sticky.has(m) ? sticky.delete(m) : sticky.add(m); this.classList.toggle("on", sticky.has(m)); }, m);
+    for (const [l, k] of [["Esc", "esc"], ["Tab", "tab"], ["Enter", "enter"], ["⌫", "backspace"], ["Del", "delete"], ["←", "left"], ["↑", "up"], ["↓", "down"], ["→", "right"], ["Home", "home"], ["End", "end"], ["PgUp", "pageup"], ["PgDn", "pagedown"], ["F5", "f5"], ["Space", "space"]]) mk(l, () => sendKey(k));
+    for (const [l, c] of [["Copy", "ctrl+c"], ["Paste", "ctrl+v"], ["Cut", "ctrl+x"], ["All", "ctrl+a"], ["Undo", "ctrl+z"], ["Save", "ctrl+s"], ["Alt+Tab", "alt+tab"], ["Win+D", "win+d"]]) mk(l, () => { qop({ k: "key", c }, true); clearSticky(); });
+  })();
+  T.addEventListener("keydown", (e) => {
+    if (!liveOn || !liveCtl || e.isComposing || e.keyCode === 229) return;
+    const map = { Enter: "enter", Backspace: "backspace", Delete: "delete", Tab: "tab", Escape: "esc", ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", Home: "home", End: "end", PageUp: "pageup", PageDown: "pagedown" };
+    let k = map[e.key] || (/^F([1-9]|1[0-2])$/.test(e.key) ? e.key.toLowerCase() : null);
+    const mods = [e.ctrlKey && "ctrl", e.altKey && "alt", e.metaKey && "win"].filter(Boolean);
+    if (!k && mods.length && e.key.length === 1) k = e.key.toLowerCase();
+    if (!k) return;
+    e.preventDefault(); const c = [...sticky, ...mods, ...(e.shiftKey && k.length > 1 ? ["shift"] : []), k].join("+");
+    qop({ k: "key", c }, true); clearSticky();
+  });
+  T.addEventListener("input", () => {
+    if (!liveOn || !liveCtl) { T.value = ""; prevVal = ""; return; }
+    const v = T.value; let i = 0; while (i < v.length && i < prevVal.length && v[i] === prevVal[i]) i++;
+    const del = prevVal.length - i, add = v.slice(i);
+    for (let n = 0; n < del; n++) qop({ k: "key", c: "backspace" }, false);
+    if (add) {
+      const parts = add.split("\n");
+      parts.forEach((part, idx) => { if (part) { if (sticky.size && part.length === 1) { qop({ k: "key", c: comboWith(part.toLowerCase()) }, false); clearSticky(); } else qop({ k: "text", s: part }, false); } if (idx < parts.length - 1) qop({ k: "key", c: "enter" }, false); });
+    }
+    flushOps(); prevVal = v;
+    if (v.length > 160 || add.includes("\n")) { T.value = ""; prevVal = ""; }
+  });
+
+  // ----- stream control -----
+  async function pollFrames() {
+    if (!liveOn || liveBusy) return; liveBusy = true;
+    try {
+      const t0 = performance.now(); const rows = await ctl.liveRows(liveLast);
+      let frame = null;
+      for (const { id, m } of rows) {
+        liveLast = Math.max(liveLast, id);
+        if (m.type === "frame") { if (m.jpg) frame = m; else if (m.err) liveNote = "مفيش لقطة: " + m.err; else liveNote = ""; }
+        else if (m.type === "live_end") { stopLive("البث وقف: " + (m.reason || ""), true); return; }
+        else if (m.type === "input_error") setMsg($("liveMsg"), "الكمبيوتر رفض: " + m.error, "warn");
+      }
+      if (frame) {
+        const bin = atob(frame.jpg), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([u8], { type: "image/jpeg" })); LI.src = url; if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = url;
+        try { await LI.decode(); } catch { /* ignore */ }
+        liveFrames++; liveBytes += frame.jpg.length * 0.75; liveTierW = frame.w; liveKb = frame.kb; liveNote = ""; fpsCount++;
+        const now = Date.now(); if (now - fpsT > 4000) { fps = fpsCount / ((now - fpsT) / 1000); fpsCount = 0; fpsT = now; }
+        if (liveFrames % 3 === 0) ctl.liveStat(performance.now() - t0).catch(() => {});
+        applyView();
+      }
+      liveStatus();
+    } catch (e) { liveNote = "اتصال ضعيف"; liveStatus(); }
+    finally { liveBusy = false; }
+  }
+  async function startLive() {
+    need(); const mode = $("liveMode").value; setMsg($("liveMsg"), mode === "control" ? "مستني موافقتك على شاشة الكمبيوتر (لو مفعّلة)..." : "بيبدأ...", "muted");
+    liveLast = await ctl.liveLatest();
+    const r = await ctl.liveStart({ mode, quality: $("liveQ").value });
+    if (!r) { setMsg($("liveMsg"), "الكمبيوتر مردّش (مقفول أو Paused أو مستني موافقة)", "warn"); return; }
+    if (r.type === "live_error") { setMsg($("liveMsg"), r.error, "warn"); return; }
+    liveOn = true; liveCtl = r.mode === "control"; liveFrames = 0; liveBytes = 0; liveStart = Date.now(); fpsT = Date.now(); fpsCount = 0; fps = 0; view = { s: 1, tx: 0, ty: 0 };
+    ctl.poll = 600;
+    LV.classList.remove("hide"); $("liveTools").classList.remove("hide"); $("btnLive").textContent = "⏹ إيقاف البث"; $("liveState").textContent = liveCtl ? " 🔴 تحكم" : " 👁 مشاهدة";
+    setMsg($("liveMsg"), r.cleanup === false ? "تنبيه: نضّف الـ relay مش متركّب، البث هيقف بعد حوالي 40MB. شغّل supabase_setup.sql الجديد." : "", "warn");
+    liveTimer = setInterval(pollFrames, 550); livePingT = setInterval(() => ctl.livePing().catch(() => {}), 10000); pollFrames();
+  }
+  async function stopLive(reason, fromPc) {
+    if (!liveOn && !fromPc) return; liveOn = false;
+    clearInterval(liveTimer); clearInterval(livePingT); flushOps(); ctl.poll = 1500;
+    if (!fromPc) { try { await ctl.liveStop(); } catch { /* ignore */ } }
+    $("btnLive").textContent = "▶ ابدأ البث"; $("liveState").textContent = ""; $("liveTools").classList.add("hide"); $("liveKeys").classList.add("hide");
+    LV.classList.add("hide"); LI.removeAttribute("src"); if (lastUrl) { URL.revokeObjectURL(lastUrl); lastUrl = null; }
+    $("liveStat").textContent = liveFrames ? `انتهى: ${liveFrames} لقطة، ${fmtMB(liveBytes)}` : "";
+    if (reason) setMsg($("liveMsg"), reason, fromPc ? "warn" : "muted");
+    T.blur(); T.value = ""; prevVal = "";
+  }
+  $("btnLive").onclick = () => guard($("btnLive"), async () => { if (liveOn) await stopLive(""); else await startLive(); });
+  $("liveQ").onchange = () => { if (liveOn) ctl.liveCfg($("liveQ").value).catch(() => {}); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden && liveOn) stopLive("وقفت البث لأن الصفحة اتخفت (توفير نت وأمان)"); });
+  window.addEventListener("resize", () => liveOn && applyView());
+
+  // ----- power -----
+  async function power(op, confirmText) {
+    need(); if (confirmText && !confirm(confirmText)) return;
+    setMsg($("pwMsg"), "بيبعت...", "muted");
+    const r = await ctl.power(op, !!confirmText);
+    setMsg($("pwMsg"), r ? r.msg : "الكمبيوتر مردّش", r && r.ok ? "ok" : "warn");
+  }
+  $("pwLock").onclick = () => guard($("pwLock"), () => power("lock"));
+  $("pwSleep").onclick = () => guard($("pwSleep"), () => power("sleep", "تنيّم الكمبيوتر؟ مش هتقدر تتحكم فيه لحد ما يصحى."));
+  $("pwRestart").onclick = () => guard($("pwRestart"), () => power("restart", "تعيد تشغيل الكمبيوتر؟ هيبدأ بعد 30 ثانية."));
+  $("pwShutdown").onclick = () => guard($("pwShutdown"), () => power("shutdown", "تطفّي الكمبيوتر خالص؟ هيطفي بعد 30 ثانية ومش هتقدر تشغّله من هنا غير بـ Wake-on-LAN."));
+  $("pwCancel").onclick = () => guard($("pwCancel"), () => power("cancel"));
+  $("btnMac").onclick = () => guard($("btnMac"), async () => { const r = await ctl.info(); $("macOut").classList.remove("hide"); $("macOut").textContent = r && r.info ? "MAC: " + (r.info.mac || "غير معروف") + "\nالاسم: " + r.info.hostname : "مفيش رد"; });
 
   // ---------- more ----------
   $("btnInfo").onclick = () => guard($("btnInfo"), async () => { const r = await ctl.info(); $("moreOut").textContent = r ? JSON.stringify(r.info, null, 1) : "مفيش رد"; });
